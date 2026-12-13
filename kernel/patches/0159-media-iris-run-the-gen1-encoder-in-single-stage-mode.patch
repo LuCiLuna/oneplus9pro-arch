@@ -1,0 +1,101 @@
+From 9c318caadcfb28816223e8127fbe69a022a44231 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 14:45:49 -0600
+Subject: [PATCH] media: iris: run the gen1 encoder in single-stage mode
+
+In two-stage mode the gen1 encoder firmware learns how big a frame is
+only after the entropy stage. When a frame overshoots its budget by too
+much it drops it there ("frame display number N backward dropped in
+VSP!"), along with the frames that depend on it, but the size never
+reaches rate control: the firmware starts again with an IDR frame at
+the same low QP and drops that too. On content that compresses badly at
+a high target bitrate (random noise at 10 Mbit/s or more for 720p HEVC,
+50 Mbit/s or more for 1080p H.264) no frame ever comes back, and the
+empty capture buffers the firmware returns stop GStreamer and FFmpeg as
+if the stream had ended.
+
+Single-stage mode gets the size to rate control in time. It doesn't do
+B-frames, so keep two stages when the client asks for them, and record
+the mode chosen so the internal buffers are sized for it.
+
+Tested on the OnePlus 9 Pro (SM8350): H.264 and HEVC noise at 720p and
+1080p from 20 to 160 Mbit/s, and 4K HEVC at 100 Mbit/s, now encode every
+frame; real 4K footage still encodes at 106-121 fps (two-stage: about
+122-125); rate control, B-frame streams, timestamps, stopping and
+draining are unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/media/platform/qcom/iris/iris_ctrls.c | 29 +++++++++++++++++++
+ drivers/media/platform/qcom/iris/iris_ctrls.h |  1 +
+ .../media/platform/qcom/iris/iris_hfi_gen1.c  |  2 +-
+ 3 files changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_ctrls.c b/drivers/media/platform/qcom/iris/iris_ctrls.c
+index ba0a9738365..867dbddf43e 100644
+--- a/drivers/media/platform/qcom/iris/iris_ctrls.c
++++ b/drivers/media/platform/qcom/iris/iris_ctrls.c
+@@ -532,6 +532,35 @@ int iris_set_stage(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id
+ 					     &work_mode, sizeof(u32));
+ }
+ 
++int iris_set_stage_enc_gen1(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id)
++{
++	const struct iris_hfi_session_ops *hfi_ops = inst->hfi_session_ops;
++	u32 hfi_id = inst->fw_caps[cap_id].hfi_id;
++	u32 work_mode = STAGE_1;
++
++	/*
++	 * In two-stage mode the gen1 encoder learns how big a frame is only
++	 * after the entropy stage, and drops a frame that overshoots its
++	 * budget by too much without feeding the size back to rate control.
++	 * On content that compresses badly at a high target bitrate it then
++	 * restarts with an IDR frame at the same low QP, drops that again,
++	 * and never returns another frame. Single-stage mode gets the size
++	 * to rate control in time, and still encodes 4K at over 100 fps, but
++	 * it doesn't do B-frames, so keep two stages when they're asked for.
++	 * The internal buffers are sized for the mode chosen here.
++	 */
++	if (inst->fw_caps[B_FRAME].value)
++		work_mode = STAGE_2;
++
++	inst->fw_caps[cap_id].value = work_mode;
++
++	return hfi_ops->session_set_property(inst, hfi_id,
++					     HFI_HOST_FLAGS_NONE,
++					     iris_get_port_info(inst, cap_id),
++					     HFI_PAYLOAD_U32,
++					     &work_mode, sizeof(u32));
++}
++
+ int iris_set_pipe(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id)
+ {
+ 	const struct iris_hfi_session_ops *hfi_ops = inst->hfi_session_ops;
+diff --git a/drivers/media/platform/qcom/iris/iris_ctrls.h b/drivers/media/platform/qcom/iris/iris_ctrls.h
+index 5180d53d3c9..08df33d90d2 100644
+--- a/drivers/media/platform/qcom/iris/iris_ctrls.h
++++ b/drivers/media/platform/qcom/iris/iris_ctrls.h
+@@ -15,6 +15,7 @@ int iris_ctrls_init(struct iris_inst *inst);
+ void iris_session_init_caps(struct iris_core *core);
+ int iris_set_u32_enum(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id);
+ int iris_set_stage(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id);
++int iris_set_stage_enc_gen1(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id);
+ int iris_set_pipe(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id);
+ int iris_set_u32(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id);
+ int iris_set_profile(struct iris_inst *inst, enum platform_inst_fw_cap_type cap_id);
+diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1.c
+index 0f7e7d6b25f..fd249f1870b 100644
+--- a/drivers/media/platform/qcom/iris/iris_hfi_gen1.c
++++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1.c
+@@ -40,7 +40,7 @@ static const struct platform_inst_fw_cap inst_fw_cap_sm8250_enc[] = {
+ 		.step_or_mask = 1,
+ 		.value = STAGE_2,
+ 		.hfi_id = HFI_PROPERTY_PARAM_WORK_MODE,
+-		.set = iris_set_stage,
++		.set = iris_set_stage_enc_gen1,
+ 	},
+ 	{
+ 		.cap_id = PROFILE_H264,
+-- 
+2.56.1
+

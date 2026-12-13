@@ -9,7 +9,7 @@ were tested after memory scaling was added, before the modem was running. The ot
 tested on earlier builds of the series and haven't been rerun since. The stock-tuning features of
 2026-11-08 (see below) were checked on the phone through registers, metadata and frame captures;
 how they look and sound hasn't been judged in daylight or by ear yet. Hardware video encoding was
-tested on 2026-12-13, with patches 0150–0153 and 0155–0158, and 10-bit HEVC decoding with patch
+tested on 2026-12-13, with patches 0150–0153 and 0155–0159, and 10-bit HEVC decoding with patch
 0154.
 
 ## Numbers
@@ -35,9 +35,12 @@ tested on 2026-12-13, with patches 0150–0153 and 0155–0158, and 10-bit HEVC 
   output 43–53 dB PSNR against the source). If the application doesn't set a level, the driver
   picks the lowest one that covers the frame size, frame rate and target bitrate. Rate control
   follows the target bitrate to within about 25% (1080p30: 2 Mbit/s gives 2.5, 8 Mbit/s gives
-  10.0). Content too complex to fit the output buffer at a very high target (random noise at
-  50 Mbit/s or more, 720p HEVC) still fails: the firmware drops those frames and returns empty
-  buffers, which GStreamer and FFmpeg take for the end of the stream.
+  10.0). Content that compresses very badly (tested with random noise up to 160 Mbit/s at 720p
+  and 1080p, and 100 Mbit/s at 4K) encodes completely. The encoder runs in single-stage mode
+  for that, which still encodes real 4K footage at over 100 fps. With B-frames it has to run in
+  two-stage mode, where such content at a high target bitrate still stalls: the firmware drops
+  every frame and returns empty buffers, which GStreamer and FFmpeg take for the end of the
+  stream.
   FFmpeg's `h264_v4l2m2m` can crash at sizes the driver pads, such as 1280x720 (736 lines), because
   it copies the padded height out of the smaller source frame; GStreamer's `v4l2h264enc` and
   `v4l2h265enc` handle them.
