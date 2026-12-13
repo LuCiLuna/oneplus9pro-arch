@@ -207,7 +207,9 @@ aarch64-linux-gnu-gcc -static -O2 -o alert-slider tools/alert-slider.c
 **Don't skip `op9-slot`.** On every boot, `op9-boot-successful` uses it to tell the bootloader
 the slot booted fine. Without it, the bootloader counts down that slot's retries. After about
 seven boots it marks the slot unbootable and switches to the other one, which looks like a brick.
-If `op9-slot` is missing, the service fails and logs an error to the kernel log. Check with:
+If `op9-slot` is missing, the service fails and logs an error to the kernel log. When the phone
+boots through UEFI, the kernel isn't told the slot, and the service marks the active slot instead.
+Check with:
 
 ```sh
 sudo op9-slot show     # the slot you booted should say successful=1
