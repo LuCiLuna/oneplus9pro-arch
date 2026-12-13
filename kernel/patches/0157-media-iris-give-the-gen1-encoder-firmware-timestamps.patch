@@ -1,0 +1,171 @@
+From 37b72945bc99f92e1e6d4fd9e1ad1984fc5054fa Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 05:24:57 -0600
+Subject: [PATCH 157/158] media: iris: give the gen1 encoder firmware
+ timestamps it can rate-control with
+
+The gen1 firmware takes buffer timestamps in microseconds and its rate
+control budgets each frame from the time since the previous one. The
+driver passed vb2 timestamps on as they are, in nanoseconds, so frames
+looked 1000 times further apart than they were; and GStreamer's V4L2
+encoders don't put times in the timestamp at all but the frame number
+in seconds. Either way rate control saw a huge budget for every frame
+and ignored the target: a 1080p30 stream came out at about 11 Mbit/s
+for targets of 1, 4 and 16 Mbit/s, at an almost fixed QP.
+
+With a constant frame rate rate control mode (the default), send the
+firmware timestamps spaced by the configured frame rate; with a
+variable frame rate mode, send the client's timestamp in microseconds.
+Keep the pairs in the instance and put the client's own timestamp back
+on the output buffer.
+
+Tested on the OnePlus 9 Pro (SM8350): 1080p30 H.264 and HEVC from
+FFmpeg come out at 1.24 and 5.0 Mbit/s for 1 and 4 Mbit/s targets, and
+from GStreamer at 2.49 and 10.0 Mbit/s for 2 and 8 Mbit/s; B-frame
+streams and the output timestamps are unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../qcom/iris/iris_hfi_gen1_command.c         | 37 ++++++++++++++++++-
+ .../qcom/iris/iris_hfi_gen1_response.c        | 15 ++++++++
+ .../media/platform/qcom/iris/iris_instance.h  | 10 +++++
+ drivers/media/platform/qcom/iris/iris_venc.c  |  3 ++
+ 4 files changed, 63 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
+index 43bdaccc236..3594f380129 100644
+--- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
++++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
+@@ -298,10 +298,42 @@ static int iris_hfi_gen1_session_continue(struct iris_inst *inst, u32 plane)
+ 	return iris_hfi_queue_cmd_write(inst->core, &packet, packet.shdr.hdr.size);
+ }
+ 
++/*
++ * The firmware takes timestamps in microseconds, and its rate control
++ * budgets each frame from the time since the previous one. vb2 timestamps
++ * are in nanoseconds, and some clients don't put times in them at all
++ * (GStreamer's V4L2 encoders send the frame number in seconds), so passed
++ * on as they are, frames look seconds apart and rate control stops
++ * limiting the bitrate. With a constant frame rate rate control mode, send
++ * timestamps spaced by the configured frame rate; otherwise send the
++ * client's timestamp in microseconds. The client's own timestamp is put
++ * back on the output buffer (iris_hfi_gen1_enc_client_ts()).
++ */
++static u64 iris_hfi_gen1_enc_fw_ts(struct iris_inst *inst, u64 timestamp)
++{
++	u32 slot = inst->enc_ts_count++ % ARRAY_SIZE(inst->enc_ts);
++	u64 fw_ts;
++
++	if (inst->hfi_rc_type == HFI_RATE_CONTROL_VBR_CFR ||
++	    inst->hfi_rc_type == HFI_RATE_CONTROL_CBR_CFR) {
++		fw_ts = inst->enc_ts_next;
++		inst->enc_ts_next += DIV_ROUND_CLOSEST(USEC_PER_SEC,
++						       max_t(u32, inst->frame_rate, 1));
++	} else {
++		fw_ts = div_u64(timestamp, NSEC_PER_USEC);
++	}
++
++	inst->enc_ts[slot].fw = fw_ts;
++	inst->enc_ts[slot].client = timestamp;
++
++	return fw_ts;
++}
++
+ static int iris_hfi_gen1_queue_input_buffer(struct iris_inst *inst, struct iris_buffer *buf)
+ {
+ 	struct hfi_session_empty_buffer_compressed_pkt com_ip_pkt;
+ 	struct hfi_session_empty_buffer_uncompressed_pkt uncom_ip_pkt;
++	u64 fw_ts;
+ 
+ 	if (inst->domain == DECODER) {
+ 		com_ip_pkt.shdr.hdr.size = sizeof(struct hfi_session_empty_buffer_compressed_pkt);
+@@ -324,8 +356,9 @@ static int iris_hfi_gen1_queue_input_buffer(struct iris_inst *inst, struct iris_
+ 			sizeof(struct hfi_session_empty_buffer_uncompressed_pkt);
+ 		uncom_ip_pkt.shdr.hdr.pkt_type = HFI_CMD_SESSION_EMPTY_BUFFER;
+ 		uncom_ip_pkt.shdr.session_id = inst->session_id;
+-		uncom_ip_pkt.time_stamp_hi = upper_32_bits(buf->timestamp);
+-		uncom_ip_pkt.time_stamp_lo = lower_32_bits(buf->timestamp);
++		fw_ts = iris_hfi_gen1_enc_fw_ts(inst, buf->timestamp);
++		uncom_ip_pkt.time_stamp_hi = upper_32_bits(fw_ts);
++		uncom_ip_pkt.time_stamp_lo = lower_32_bits(fw_ts);
+ 		uncom_ip_pkt.view_id = 0;
+ 		uncom_ip_pkt.flags = buf->flags;
+ 		uncom_ip_pkt.mark_target = 0;
+diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
+index c4f2dd54cff..0b01bc785d4 100644
+--- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
++++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
+@@ -424,6 +424,19 @@ static void iris_hfi_gen1_session_etb_done(struct iris_inst *inst, void *packet)
+ 	dev_err(inst->core->dev, "error in etb done\n");
+ }
+ 
++/* The client's timestamp for an encoder input frame (iris_hfi_gen1_enc_fw_ts()) */
++static u64 iris_hfi_gen1_enc_client_ts(struct iris_inst *inst, u64 fw_ts)
++{
++	u32 i;
++
++	for (i = 0; i < ARRAY_SIZE(inst->enc_ts); i++) {
++		if (i < inst->enc_ts_count && inst->enc_ts[i].fw == fw_ts)
++			return inst->enc_ts[i].client;
++	}
++
++	return fw_ts * NSEC_PER_USEC;
++}
++
+ static void iris_hfi_gen1_session_ftb_done(struct iris_inst *inst, void *packet)
+ {
+ 	struct hfi_msg_session_fbd_uncompressed_plane0_pkt *uncom_pkt = packet;
+@@ -517,6 +530,8 @@ static void iris_hfi_gen1_session_ftb_done(struct iris_inst *inst, void *packet)
+ 	if (filled_len) {
+ 		timestamp_us = timestamp_hi;
+ 		timestamp_us = (timestamp_us << 32) | timestamp_lo;
++		if (inst->domain == ENCODER)
++			timestamp_us = iris_hfi_gen1_enc_client_ts(inst, timestamp_us);
+ 	} else {
+ 		if (inst->domain == DECODER && uncom_pkt->stream_id == 1 &&
+ 		    !inst->last_buffer_dequeued) {
+diff --git a/drivers/media/platform/qcom/iris/iris_instance.h b/drivers/media/platform/qcom/iris/iris_instance.h
+index a770331d167..1ad7e42014b 100644
+--- a/drivers/media/platform/qcom/iris/iris_instance.h
++++ b/drivers/media/platform/qcom/iris/iris_instance.h
+@@ -78,6 +78,10 @@ enum iris_fmt_type_cap {
+  * @enc_scale_height: scale height for encoder instance
+  * @hfi_layer_type: hierarchical coding layer type
+  * @hfi_layer_count: hierarchical coding layer count
++ * @enc_ts: gen1 encoder: timestamp sent to the firmware for an input frame
++ *	    (fw, in microseconds) and the client's timestamp it stands for
++ * @enc_ts_count: gen1 encoder: input frames sent since the input stream started
++ * @enc_ts_next: gen1 encoder: next timestamp for a constant frame rate stream
+  */
+ 
+ struct iris_inst {
+@@ -125,6 +129,12 @@ struct iris_inst {
+ 	u32				enc_scale_height;
+ 	u32				hfi_layer_type;
+ 	u32				hfi_layer_count;
++	struct {
++		u64 fw;
++		u64 client;
++	}				enc_ts[VIDEO_MAX_FRAME];
++	u32				enc_ts_count;
++	u64				enc_ts_next;
+ };
+ 
+ #endif
+diff --git a/drivers/media/platform/qcom/iris/iris_venc.c b/drivers/media/platform/qcom/iris/iris_venc.c
+index a945992f63a..3c90a7e45a5 100644
+--- a/drivers/media/platform/qcom/iris/iris_venc.c
++++ b/drivers/media/platform/qcom/iris/iris_venc.c
+@@ -465,6 +465,9 @@ int iris_venc_streamon_input(struct iris_inst *inst)
+ {
+ 	int ret;
+ 
++	inst->enc_ts_count = 0;
++	inst->enc_ts_next = 0;
++
+ 	ret = iris_set_properties(inst, V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE);
+ 	if (ret)
+ 		return ret;
+-- 
+2.56.1
+
