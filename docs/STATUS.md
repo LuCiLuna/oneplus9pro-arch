@@ -9,7 +9,7 @@ were tested after memory scaling was added, before the modem was running. The ot
 tested on earlier builds of the series and haven't been rerun since. The stock-tuning features of
 2026-11-08 (see below) were checked on the phone through registers, metadata and frame captures;
 how they look and sound hasn't been judged in daylight or by ear yet. Hardware video encoding was
-tested on 2026-12-13, with patches 0150–0153, and 10-bit HEVC decoding with patch 0154.
+tested on 2026-12-13, with patches 0150–0153 and 0155, and 10-bit HEVC decoding with patch 0154.
 
 ## Numbers
 
@@ -30,9 +30,9 @@ tested on 2026-12-13, with patches 0150–0153, and 10-bit HEVC decoding with pa
 
 ## Known problems
 
-- **Video encoding:** H.264 and HEVC hardware encoding work (tested from 640x360 to 1080p60, output
-  47–48 dB PSNR against the source). HEVC is coded at the padded height (1080 lines become 1088)
-  with no conformance window, and streams say level 1.0 unless the application sets a level.
+- **Video encoding:** H.264 and HEVC hardware encoding work (tested from 640x360 to 4K, and 1080p60,
+  output 43–53 dB PSNR against the source). Streams say level 1.0 unless the application sets a
+  level.
   FFmpeg's `h264_v4l2m2m` can crash at sizes the driver pads, such as 1280x720 (736 lines), because
   it copies the padded height out of the smaller source frame; GStreamer's `v4l2h264enc` and
   `v4l2h265enc` handle them.
