@@ -1,0 +1,142 @@
+From 85c4af30b237ea2ea838f5fb18dd97a978c0da58 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 03:41:13 -0600
+Subject: [PATCH 150/153] iommu/arm-smmu-qcom: share page tables with the VM
+ named by qcom,iommu-vmid
+
+On SM8350 the hypervisor lets HLOS route a secure stream ID (the video
+secure non-pixel SID 0x2104, owned by the CP_NON_PIXEL VM) to a context
+bank only when that bank's page tables are readable by the VM: the
+walk for that stream goes through the VM's stage 2. The downstream
+driver hyp-assigns every page-table page of such a domain to
+{HLOS RW, VM R} (arm_smmu_assign_table()). Without it the stream
+mapping is dropped and DMA on the SID resets the SoC.
+
+When the client's DT node has qcom,iommu-vmid, install io-pgtable
+alloc/free hooks that share each table page with that VM and take it
+back before freeing it. Pages that can't be taken back are leaked
+rather than reused.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c | 74 ++++++++++++++++++++++
+ drivers/iommu/arm/arm-smmu/arm-smmu.h      |  1 +
+ 2 files changed, 75 insertions(+)
+
+diff --git a/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c b/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c
+index 3dd8335c4fd..2e3836ddb6f 100644
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c
+@@ -8,6 +8,8 @@
+ #include <linux/delay.h>
+ #include <linux/of_device.h>
+ #include <linux/firmware/qcom/qcom_scm.h>
++#include <linux/gfp.h>
++#include <dt-bindings/firmware/qcom,scm.h>
+ #include <linux/platform_device.h>
+ #include <linux/pm_runtime.h>
+ 
+@@ -431,6 +433,67 @@ static const struct of_device_id qcom_smmu_client_of_match[] __maybe_unused = {
+ 	{ }
+ };
+ 
++/*
++ * Page tables of a context whose stream ID belongs to another VM (the video
++ * secure non-pixel SID on SM8350, for example). The hypervisor walks them
++ * through that VM's stage 2, so the VM needs read access to every table page,
++ * exactly as the downstream driver's arm_smmu_assign_table() hands them over.
++ */
++static void *qcom_smmu_secure_pgtable_alloc(void *cookie, size_t size, gfp_t gfp)
++{
++	struct arm_smmu_domain *smmu_domain = cookie;
++	struct qcom_scm_vmperm perms[] = {
++		{ QCOM_SCM_VMID_HLOS, QCOM_SCM_PERM_RW },
++		{ smmu_domain->secure_vmid, QCOM_SCM_PERM_READ },
++	};
++	u64 src = BIT(QCOM_SCM_VMID_HLOS);
++	unsigned int order = get_order(size);
++	struct page *page;
++	int ret;
++
++	/* The SCM call sleeps */
++	if (!gfpflags_allow_blocking(gfp))
++		return NULL;
++
++	page = alloc_pages(gfp | __GFP_ZERO, order);
++	if (!page)
++		return NULL;
++
++	ret = qcom_scm_assign_mem(page_to_phys(page), PAGE_SIZE << order, &src,
++				  perms, ARRAY_SIZE(perms));
++	if (ret) {
++		dev_err(smmu_domain->smmu->dev,
++			"failed to share page table with VM %u: %d\n",
++			smmu_domain->secure_vmid, ret);
++		__free_pages(page, order);
++		return NULL;
++	}
++
++	return page_address(page);
++}
++
++static void qcom_smmu_secure_pgtable_free(void *cookie, void *pages, size_t size)
++{
++	struct arm_smmu_domain *smmu_domain = cookie;
++	struct qcom_scm_vmperm perm = { QCOM_SCM_VMID_HLOS, QCOM_SCM_PERM_RWX };
++	u64 src = BIT(QCOM_SCM_VMID_HLOS) | BIT(smmu_domain->secure_vmid);
++	unsigned int order = get_order(size);
++	int ret;
++
++	might_sleep();
++	ret = qcom_scm_assign_mem(virt_to_phys(pages), PAGE_SIZE << order, &src,
++				  &perm, 1);
++	if (ret) {
++		/* Still shared with the other VM: leak it rather than reuse it */
++		dev_err(smmu_domain->smmu->dev,
++			"failed to take page table back from VM %u: %d\n",
++			smmu_domain->secure_vmid, ret);
++		return;
++	}
++
++	free_pages((unsigned long)pages, order);
++}
++
+ static int qcom_smmu_init_context(struct arm_smmu_domain *smmu_domain,
+ 		struct io_pgtable_cfg *pgtbl_cfg, struct device *dev)
+ {
+@@ -438,9 +501,20 @@ static int qcom_smmu_init_context(struct arm_smmu_domain *smmu_domain,
+ 	struct qcom_smmu *qsmmu = to_qcom_smmu(smmu);
+ 	const struct of_device_id *client_match;
+ 	int cbndx = smmu_domain->cfg.cbndx;
++	u32 vmid;
+ 
+ 	smmu_domain->cfg.flush_walk_prefer_tlbiasid = true;
+ 
++	if (dev && !of_property_read_u32(dev->of_node, "qcom,iommu-vmid", &vmid)) {
++		if (!vmid || vmid >= 64 || vmid == QCOM_SCM_VMID_HLOS)
++			return -EINVAL;
++		smmu_domain->secure_vmid = vmid;
++		pgtbl_cfg->alloc = qcom_smmu_secure_pgtable_alloc;
++		pgtbl_cfg->free = qcom_smmu_secure_pgtable_free;
++		dev_info(smmu->dev, "context bank %d: page tables shared with VM %u\n",
++			 cbndx, vmid);
++	}
++
+ 	client_match = qsmmu->data->client_match;
+ 
+ 	if (client_match)
+diff --git a/drivers/iommu/arm/arm-smmu/arm-smmu.h b/drivers/iommu/arm/arm-smmu/arm-smmu.h
+index 26d2e33cd32..8e16daa2833 100644
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.h
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.h
+@@ -384,6 +384,7 @@ struct arm_smmu_domain {
+ 	enum arm_smmu_domain_stage	stage;
+ 	struct mutex			init_mutex; /* Protects smmu pointer */
+ 	spinlock_t			cb_lock; /* Serialises ATS1* ops and TLB syncs */
++	u32				secure_vmid; /* 0: page tables owned by HLOS only */
+ 	struct iommu_domain		domain;
+ };
+ 
+-- 
+2.56.1
+

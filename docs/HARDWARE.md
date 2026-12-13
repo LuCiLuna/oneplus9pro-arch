@@ -49,6 +49,12 @@ What was found while bringing up this phone, for anyone working on SM8350 or sim
   `rootfs/etc/sysctl.d/90-op9-sched.conf` turns it off.
 - **Firmware log:** gen1 Iris firmware reports useful errors if you send `HFI_PROPERTY_SYS_DEBUG_CONFIG`.
   That's what exposed the VP9 timeout.
+- **Encoder resets:** the encoder firmware reaches its persist buffer through the secure non-pixel
+  stream ID 0x2104, even in ordinary sessions, as the stock driver's always-secure persist allocation
+  shows. With no SMMU context for that ID, the first encoded frame reset the phone without a log. The
+  hypervisor only accepts a context for it when the context's page tables are shared with the
+  CP_NON_PIXEL VM, and the buffer has to belong to that VM alone. Found by running LineageOS on the
+  phone and reading its SMMU setup with a small module.
 - **Display flashes:** in command mode with autorefresh, `CTL_START` never fires, so flip events
   went out before the flush latched and the compositor painted over the buffer being scanned out.
 - **Wi-Fi firmware crashes:** PCIe had no interconnect votes, so the link starved once boot votes
