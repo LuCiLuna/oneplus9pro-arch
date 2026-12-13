@@ -9,7 +9,7 @@ were tested after memory scaling was added, before the modem was running. The ot
 tested on earlier builds of the series and haven't been rerun since. The stock-tuning features of
 2026-11-08 (see below) were checked on the phone through registers, metadata and frame captures;
 how they look and sound hasn't been judged in daylight or by ear yet. Hardware video encoding was
-tested on 2026-12-13, with patches 0150–0153.
+tested on 2026-12-13, with patches 0150–0153, and 10-bit HEVC decoding with patch 0154.
 
 ## Numbers
 
@@ -35,7 +35,10 @@ tested on 2026-12-13, with patches 0150–0153.
   with no conformance window, and streams say level 1.0 unless the application sets a level.
   FFmpeg's `h264_v4l2m2m` can crash at sizes the driver pads, such as 1280x720 (736 lines), because
   it copies the padded height out of the smaller source frame; GStreamer's `v4l2h264enc` and
-  `v4l2h265enc` handle them. 10-bit HEVC decoding is still rejected (issue #4).
+  `v4l2h265enc` handle them.
+- **10-bit video:** HEVC Main 10 decodes to P010 (checked identical to software decoding, 720p to
+  4K) with GStreamer's `v4l2h265dec`. FFmpeg's `hevc_v4l2m2m` can't take P010 from a V4L2 decoder
+  yet, so it fails on 10-bit streams.
 - **Sleep:** the chip doesn't reach its deepest sleep state, and "deep" suspend wakes by itself, so
   `s2idle` is used. The 40–44 mA figure was measured before the modem was running. With the modem
   running and no SIM, standby measured 41 mA, so the modem itself costs nothing measurable. Standby
