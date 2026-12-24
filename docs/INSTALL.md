@@ -84,11 +84,17 @@ telnet 172.16.42.1
 ```
 
 That shell is an **unauthenticated root shell** over USB. It's only there while the phone is in
-the initramfs. If it doesn't appear, your model may need different device tree IDs. Please open an issue.
+the initramfs, which is where it stays until there's a root filesystem to start. Releases before
+v0.3 couldn't bring USB up at this stage, so use v0.3 or later for this test. If the shell doesn't
+appear, your model may need different device tree IDs. Please open an issue. To get this shell on a
+phone with a root filesystem, add `op9.noswitch` to the kernel command line (`CMDLINE=` for
+`op9-boot-image.sh`).
 
 ## 5. Create the root filesystem
 
-The initramfs looks for an ext4 filesystem on the `userdata` partition. Build one on your PC:
+The initramfs looks for an ext4 filesystem on a partition named `linux`, then on `userdata`. This guide
+uses `userdata`; `linux` is for phones that keep Android's `userdata` next to it. Build the filesystem
+on your PC:
 
 ```sh
 truncate -s 8G root.img

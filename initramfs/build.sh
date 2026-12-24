@@ -3,7 +3,7 @@
 #
 # The busybox needs the telnetd and udhcpd applets. It brings up USB networking
 # and an unauthenticated root shell on the USB link, then switches to the root
-# filesystem on userdata. See docs/INSTALL.md.
+# filesystem on linux or userdata. See docs/INSTALL.md.
 set -euo pipefail
 HERE=$(dirname "$(realpath "$0")")
 BUSYBOX=$(realpath "$1"); OUTPUT=$(realpath -m "$2")

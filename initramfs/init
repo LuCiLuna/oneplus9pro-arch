@@ -17,9 +17,8 @@ if [ -n "$RA" ]; then
 	  echo b > /proc/sysrq-trigger ) &
 fi
 
-# Wait up to 3s for the USB device controller. It can depend on modules that
-# only live on the rootfs (e.g. the QMP USB3 PHY), so never block the boot on
-# it; the rootfs binds the gadget once the controller shows up.
+# Wait up to 3s for the USB device controller. Its drivers are built in, but
+# never block the boot on it: the rootfs binds the gadget if it shows up later.
 n=0
 while [ -z "$(ls /sys/class/udc 2>/dev/null)" ] && [ $n -lt 3 ]; do
 	[ $n -eq 0 ] && echo "op9-initramfs: waiting for UDC (${n}s)"
@@ -66,18 +65,28 @@ TELNETD_PID=$!
 # Serial shell too, in case networking fails
 ( while true; do [ -e /dev/ttyGS0 ] && sh </dev/ttyGS0 >/dev/ttyGS0 2>&1; sleep 1; done ) &
 SERIAL_PID=$!
-echo "op9-initramfs: USB ready (serial on ttyGS0, NCM 172.16.42.1)"
+[ -n "$UDC" ] && echo "op9-initramfs: USB ready (serial on ttyGS0, NCM 172.16.42.1)"
 
-# Root filesystem: ext4 on the old Android userdata partition, falling back to
-# the "linux" logical partition in super (dm-linear) if that fails.
+# About 30 s after the last driver registers, the kernel stops waiting for
+# missing drivers and drops the power and clocks nobody has claimed. In here
+# that takes away the display's, and the phone resets. Registering any driver
+# restarts that timer, and so does a second gadget that can't find its
+# controller. Without this the shells above would only last half a minute.
+mkdir -p /sys/kernel/config/usb_gadget/keepalive
+( while sleep 10; do echo none > /sys/kernel/config/usb_gadget/keepalive/UDC; done 2>/dev/null ) &
+KEEPALIVE_PID=$!
+
+# Root filesystem: ext4 on a partition named "linux", for phones that keep
+# Android's userdata next to it, or on the old Android userdata partition,
+# falling back to the "linux" logical partition in super (dm-linear).
 # op9.root=super forces the fallback.
-find_part() {
+find_part() {	# name [seconds to wait]
 	PART=""; n=0
-	while [ -z "$PART" ] && [ $n -lt 30 ]; do
+	while [ -z "$PART" ] && [ $n -lt ${2:-30} ]; do
 		for d in /sys/class/block/*; do
 			grep -qx "PARTNAME=$1" "$d/uevent" 2>/dev/null && PART=$(cat "$d/dev")
 		done
-		[ -z "$PART" ] && { n=$((n + 1)); sleep 1; }
+		[ -z "$PART" ] && { n=$((n + 1)); [ $n -lt ${2:-30} ] && sleep 1; }
 	done
 	# stdout is captured by the caller; stderr is the kernel log
 	[ -n "$PART" ] || { echo "op9-initramfs: $1 not found" >&2; return 1; }
@@ -91,7 +100,8 @@ try_root() {
 	mount -t ext4 -o rw "$1" /sysroot || { echo "op9-initramfs: mount $1 failed"; return 1; }
 	if [ -e /sysroot/sbin/init ] || [ -L /sysroot/sbin/init ]; then
 		echo "op9-initramfs: switching to rootfs on $1"
-		kill "$SERIAL_PID" "$TELNETD_PID" "$UDHCPD_PID" 2>/dev/null
+		kill "$SERIAL_PID" "$TELNETD_PID" "$UDHCPD_PID" "$KEEPALIVE_PID" 2>/dev/null
+		rmdir /sys/kernel/config/usb_gadget/keepalive 2>/dev/null
 		umount /sys/kernel/debug /sys/kernel/config /dev/pts 2>/dev/null
 		exec switch_root /sysroot /sbin/init
 	fi
@@ -101,7 +111,10 @@ try_root() {
 switch_to_rootfs() {
 	grep -q 'op9.noswitch' /proc/cmdline && { echo "op9-initramfs: op9.noswitch, staying"; return; }
 	if ! grep -q 'op9.root=super' /proc/cmdline; then
-		DEV=$(find_part userdata) && try_root "$DEV"
+		# userdata is on every phone, so once it's there "linux" is too, if at all
+		USERDATA=$(find_part userdata)
+		DEV=$(find_part linux 1) && try_root "$DEV"
+		[ -n "$USERDATA" ] && try_root "$USERDATA"
 	fi
 	find_part super >/dev/null || return
 	SUPER=$PART

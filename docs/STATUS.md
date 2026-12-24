@@ -94,6 +94,10 @@ tested on 2026-12-13, with patches 0149–0152 and 0154–0158, and 10-bit HEVC 
   run because Waydroid doesn't pass Google's device integrity checks. Waydroid also makes the camera
   and video decoder devices readable and writable by every user. Android 17 wasn't tried: no ARM64
   image exists, and others report its window never appears on Waydroid 1.6.3.
+- **False headset after a start with the cable in:** if a USB cable is plugged in one particular way
+  round while the phone starts, it takes the cable for a headset and sound goes to "Headphones".
+  Unplugging the cable fixes it. It happened in 3 of 3 such starts, on 7.3 and 7.4, and never with
+  the plug the other way round or when the cable went in later.
 - **Docks:** two USB-C DisplayPort docks (one a Dell) gave working USB 3, Ethernet, keyboard and
   mouse, but no display. With `pmic_glink_altmode` logging on, the charger firmware reported only
   USB (SVID 0xff00) for the whole 18 minutes a dock was attached, never DisplayPort (0xff01). A
