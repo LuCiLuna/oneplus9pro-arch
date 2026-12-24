@@ -1,8 +1,7 @@
-From 922dce6d14aad9ccd7f8fcdbfb3123d504b8ff98 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nia Espera <nespera@igalia.com>
 Date: Sat, 11 Nov 2023 23:37:49 +0100
-Subject: [PATCH 005/114] dt-bindings: iio: qcom: adc7-pm8350b: Specify ichg
- channel id
+Subject: [PATCH] dt-bindings: iio: qcom: adc7-pm8350b: Specify ichg channel id
 
 ---
  include/dt-bindings/iio/qcom,spmi-adc7-pm8350b.h | 1 +
@@ -20,3 +19,6 @@ index 57c7977666d..d43104a8883 100644
  
  /* 30k pull-up1 */
  #define PM8350B_ADC7_AMUX_THM1_30K_PU		(PM8350B_SID << 8 | ADC7_AMUX_THM1_30K_PU)
+-- 
+2.56.1
+

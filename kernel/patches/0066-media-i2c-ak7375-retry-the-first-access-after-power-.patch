@@ -1,8 +1,8 @@
-From 39adb2623a12ed21bff5ccd24b8d769621a077f0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 01:11:32 +0000
-Subject: [PATCH 066/114] media: i2c: ak7375: retry the first access after
- power up, power off on failure
+Subject: [PATCH] media: i2c: ak7375: retry the first access after power up,
+ power off on failure
 
 The AK7377 focus motors of the OnePlus 9 Pro do not answer for a good
 while longer than tDELAY after their supply comes up, so the resume
@@ -16,10 +16,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 10 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/media/i2c/ak7375.c b/drivers/media/i2c/ak7375.c
-index 9a2432cea3f..91141f3293f 100644
+index 1ece5708b4b..d61d4349279 100644
 --- a/drivers/media/i2c/ak7375.c
 +++ b/drivers/media/i2c/ak7375.c
-@@ -305,10 +305,18 @@ static int __maybe_unused ak7375_vcm_resume(struct device *dev)
+@@ -304,10 +304,18 @@ static int __maybe_unused ak7375_vcm_resume(struct device *dev)
  	/* Wait for vcm to become ready */
  	usleep_range(cdef->power_delay_us, cdef->power_delay_us + 500);
  
@@ -40,3 +40,6 @@ index 9a2432cea3f..91141f3293f 100644
  		return ret;
  	}
  
+-- 
+2.56.1
+

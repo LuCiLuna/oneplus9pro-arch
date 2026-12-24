@@ -1,8 +1,8 @@
-From c77cbd5754d9124ee390ab1716f97e6a80d3312f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 14:29:18 -0600
-Subject: [PATCH 098/114] HACK: drm/msm/dpu: hold autorefresh flip events until
- the flush is latched
+Subject: [PATCH] HACK: drm/msm/dpu: hold autorefresh flip events until the
+ flush is latched
 
 Autorefresh commits never raise CTL_START, so wait_for_commit_done() took
 the ctl start path, found nothing pending and returned at once. The flip
@@ -25,7 +25,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 33 insertions(+)
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-index 0c7cc365fbb..d0acefa2077 100644
+index 6e79dc117f7..664e6d26306 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 @@ -45,6 +45,10 @@ module_param(dpu_cmd_autorefresh_sync, int, 0600);
@@ -104,3 +104,6 @@ index 562ea426a57..bba72cf7fd5 100644
  	if (phys_enc->irq[INTR_IDX_CTL_START] &&
  	    !phys_enc->hw_ctl->ops.is_started(phys_enc->hw_ctl))
  		return _dpu_encoder_phys_cmd_wait_for_ctl_start(phys_enc);
+-- 
+2.56.1
+

@@ -1,8 +1,8 @@
-From cce68957ee2f9081f912c7c03351897cb61b3093 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 00:46:02 +0000
-Subject: [PATCH 060/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep:
- telephoto camera
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: telephoto
+ camera
 
 OV08A10 on CCI1 bus 0 and CSIPHY0 (two lanes): MCLK2, reset GPIO 17,
 AVDD switched from BOB by GPIO 93, DVDD from pm8008i L1 at 1.2 V.
@@ -130,3 +130,6 @@ index 3f2e22ce24e..3395e5688f4 100644
  &pm8008j {
  	status = "disabled";
  };
+-- 
+2.56.1
+

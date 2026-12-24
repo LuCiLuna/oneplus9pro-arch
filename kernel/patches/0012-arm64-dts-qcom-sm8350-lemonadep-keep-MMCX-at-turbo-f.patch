@@ -1,8 +1,8 @@
-From b3e3789da642deb64c890c2cae944f2c634bf07b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 09:51:00 +0000
-Subject: [PATCH 012/114] arm64: dts: qcom: sm8350-lemonadep: keep MMCX at
- turbo for the splash framebuffer
+Subject: [PATCH] arm64: dts: qcom: sm8350-lemonadep: keep MMCX at turbo for
+ the splash framebuffer
 
 Once rpmhpd reaches sync_state (videocc/gpucc etc. loaded from the
 rootfs), an unleveled MMCX vote lets the rail drop and the ABL-configured
@@ -33,3 +33,6 @@ index 2fc3cb3929c..e298368c33b 100644
  };
  
  &mpss {
+-- 
+2.56.1
+

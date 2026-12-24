@@ -1,8 +1,8 @@
-From 30fdf15259c1687aed051a1e1806cef5a763a50a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 09:39:21 -0600
-Subject: [PATCH 096/114] media: i2c: power VCMs with their sensor, not their
- subdev node
+Subject: [PATCH] media: i2c: power VCMs with their sensor, not their subdev
+ node
 
 ak7375 and lc898229 power on while their subdev is open. libcamera opens
 lens subdevs when a camera manager starts and keeps them open, and PipeWire's
@@ -25,7 +25,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 drivers/media/i2c/lens-sensor-link.h
 
 diff --git a/drivers/media/i2c/ak7375.c b/drivers/media/i2c/ak7375.c
-index 91141f3293f..a76d4fe14c6 100644
+index d61d4349279..6c41d9192e2 100644
 --- a/drivers/media/i2c/ak7375.c
 +++ b/drivers/media/i2c/ak7375.c
 @@ -10,6 +10,8 @@
@@ -89,7 +89,7 @@ index 91141f3293f..a76d4fe14c6 100644
  	pm_runtime_put(sd->dev);
  
  	return 0;
-@@ -220,6 +238,8 @@ static int ak7375_probe(struct i2c_client *client)
+@@ -219,6 +237,8 @@ static int ak7375_probe(struct i2c_client *client)
  	pm_runtime_enable(&client->dev);
  	pm_runtime_idle(&client->dev);
  
@@ -98,7 +98,7 @@ index 91141f3293f..a76d4fe14c6 100644
  	return 0;
  
  err_cleanup:
-@@ -234,6 +254,9 @@ static void ak7375_remove(struct i2c_client *client)
+@@ -233,6 +253,9 @@ static void ak7375_remove(struct i2c_client *client)
  	struct v4l2_subdev *sd = i2c_get_clientdata(client);
  	struct ak7375_device *ak7375_dev = sd_to_ak7375_vcm(sd);
  
@@ -225,3 +225,6 @@ index 00000000000..fe3dbace09d
 +}
 +
 +#endif
+-- 
+2.56.1
+

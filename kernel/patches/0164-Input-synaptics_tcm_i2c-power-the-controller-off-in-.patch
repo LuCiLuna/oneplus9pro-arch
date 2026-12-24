@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 05:46:43 -0600
+Subject: [PATCH] Input: synaptics_tcm_i2c - power the controller off in
+ suspend
+
+When touch isn't a wakeup source, switch the controller's supplies off and
+select the sleep pin state instead of using its deep sleep mode, and set
+it up again on resume, including the report rate.
+
+Assisted-by: Gemini
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ drivers/input/touchscreen/synaptics_tcm_i2c.c | 29 +++++++------------
+ 1 file changed, 10 insertions(+), 19 deletions(-)
+
+diff --git a/drivers/input/touchscreen/synaptics_tcm_i2c.c b/drivers/input/touchscreen/synaptics_tcm_i2c.c
+index d76b6e53f00..32f85143baf 100644
+--- a/drivers/input/touchscreen/synaptics_tcm_i2c.c
++++ b/drivers/input/touchscreen/synaptics_tcm_i2c.c
+@@ -34,6 +34,7 @@
+ #include <linux/mod_devicetable.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
++#include <linux/pinctrl/consumer.h>
+ #include <linux/pm.h>
+ #include <linux/regulator/consumer.h>
+ #include <linux/unaligned.h>
+@@ -842,17 +843,12 @@ static int syna_setup(struct syna_tcm *ts)
+ 				   INPUT_MT_DIRECT | INPUT_MT_DROP_UNUSED);
+ }
+ 
+-static int syna_reinit_hw(struct syna_tcm *ts)
++static int syna_init_after_power_up(struct syna_tcm *ts)
+ {
+ 	struct device *dev = &ts->client->dev;
+ 	u8 report = SYNA_REPORT_TOUCH;
+ 	int ret;
+ 
+-	syna_power_down(ts);
+-	ret = syna_power_up(ts);
+-	if (ret)
+-		return ret;
+-
+ 	ret = syna_exec_command(ts, SYNA_CMD_IDENTIFY, NULL, 0);
+ 	if (ret)
+ 		return ret;
+@@ -982,11 +978,9 @@ static int syna_suspend(struct device *dev)
+ 		enable_irq(client->irq);
+ 		ts->gesture_enabled = true;
+ 	} else {
+-		/* Deep sleep mode when wakeup is disabled */
+-		ret = syna_exec_command(ts, SYNA_CMD_ENTER_DEEP_SLEEP, NULL, 0);
+-		if (ret)
+-			dev_warn(dev, "failed to enter deep sleep: %d\n", ret);
+-
++		/* Cut touch rails and put pins to sleep when wakeup is disabled */
++		syna_power_down(ts);
++		pinctrl_pm_select_sleep_state(dev);
+ 		ts->gesture_enabled = false;
+ 	}
+ 
+@@ -1033,17 +1027,14 @@ static int syna_resume(struct device *dev)
+ 	} else {
+ 		mutex_lock(&ts->lock);
+ 
+-		/* Wake up controller from deep sleep */
+-		ret = syna_exec_command(ts, SYNA_CMD_EXIT_DEEP_SLEEP, NULL, 0);
++		pinctrl_pm_select_default_state(dev);
++		ret = syna_power_up(ts);
+ 		if (ret) {
+-			dev_warn(dev, "failed to exit deep sleep (%d), recovering...\n", ret);
+-			ret = syna_reinit_hw(ts);
+-			if (ret)
+-				dev_err(dev, "failed to recover controller: %d\n", ret);
++			dev_err(dev, "failed to power up controller: %d\n", ret);
+ 		} else {
+-			ret = syna_apply_report_rate(ts);
++			ret = syna_init_after_power_up(ts);
+ 			if (ret)
+-				dev_warn(dev, "failed to restore report rate: %d\n", ret);
++				dev_err(dev, "failed to reinit controller: %d\n", ret);
+ 		}
+ 
+ 		ts->suspended = false;
+-- 
+2.56.1
+

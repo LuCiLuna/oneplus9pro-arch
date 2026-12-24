@@ -1,8 +1,7 @@
-From 2b9b36cf0920b7bf1f4caf97f7974c8f3c136dbf Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 04:40:56 +0000
-Subject: [PATCH 079/114] HACK: soc: qcom: describe the OnePlus sensors to the
- SLPI
+Subject: [PATCH] HACK: soc: qcom: describe the OnePlus sensors to the SLPI
 
 The OnePlus sensor drivers in the SLPI firmware only enable the sensors
 the application processor lists in SMEM item 130 (chip per slot,
@@ -195,10 +194,10 @@ index 86f10dd3bf7..649f7605641 100644
  
  &display_panel {
 diff --git a/drivers/soc/qcom/Kconfig b/drivers/soc/qcom/Kconfig
-index 2b524154d9f..e8361800ea6 100644
+index 535c8619197..fee2a0c37c6 100644
 --- a/drivers/soc/qcom/Kconfig
 +++ b/drivers/soc/qcom/Kconfig
-@@ -188,6 +188,14 @@ config QCOM_SMD_RPM
+@@ -187,6 +187,14 @@ config QCOM_SMD_RPM
  	  Say M here if you want to include support for the Qualcomm RPM as a
  	  module. This will build a module called "qcom-smd-rpm".
  
@@ -214,10 +213,10 @@ index 2b524154d9f..e8361800ea6 100644
  	bool
  
 diff --git a/drivers/soc/qcom/Makefile b/drivers/soc/qcom/Makefile
-index cab124305a0..9e57f14396c 100644
+index 86092860c25..e5ebc5f3ef0 100644
 --- a/drivers/soc/qcom/Makefile
 +++ b/drivers/soc/qcom/Makefile
-@@ -42,3 +42,4 @@ obj-$(CONFIG_QCOM_INLINE_CRYPTO_ENGINE)	+= qcom_ice.o
+@@ -43,3 +43,4 @@ obj-$(CONFIG_QCOM_INLINE_CRYPTO_ENGINE)	+= qcom_ice.o
  obj-$(CONFIG_QCOM_PBS) +=	qcom-pbs.o
  obj-$(CONFIG_QCOM_UBWC_CONFIG) += ubwc_config.o
  obj-$(CONFIG_ARCH_QCOM) += op9-splash-autorefresh.o
@@ -573,3 +572,6 @@ index 00000000000..5eac7c5bf3a
 +
 +MODULE_DESCRIPTION("OPPO/OnePlus sensor description for the SLPI");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

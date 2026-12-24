@@ -1,7 +1,7 @@
-From 67c6854f4dbbf58620270da7cae88943803919a2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 19:12:22 +0000
-Subject: [PATCH 054/114] media: i2c: imx789: add IMX766 support
+Subject: [PATCH] media: i2c: imx789: add IMX766 support
 
 The IMX766 (50 MP, the OnePlus 9 Pro ultrawide) is programmed the same
 way as the IMX789 and also talks C-PHY over three trios. Move the
@@ -16,11 +16,11 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 316 insertions(+), 39 deletions(-)
 
 diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
-index d851dfd3616..efe038849a7 100644
+index a9e0d0d6292..e0957aad834 100644
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -300,12 +300,12 @@ config VIDEO_IMX471
- 	  module will be called imx471.
+@@ -322,12 +322,12 @@ config VIDEO_IMX576
+           module will be called imx576.
  
  config VIDEO_IMX789
 -	tristate "Sony IMX789 sensor support"
@@ -36,7 +36,7 @@ index d851dfd3616..efe038849a7 100644
  	  To compile this driver as a module, choose M here: the
  	  module will be called imx789.
 diff --git a/drivers/media/i2c/imx789.c b/drivers/media/i2c/imx789.c
-index 6d5e63309b0..1c68b934488 100644
+index f7864aef8c5..a3fa6af6003 100644
 --- a/drivers/media/i2c/imx789.c
 +++ b/drivers/media/i2c/imx789.c
 @@ -1,10 +1,10 @@
@@ -412,7 +412,7 @@ index 6d5e63309b0..1c68b934488 100644
  	fse->max_height = fse->min_height;
  
  	return 0;
-@@ -887,7 +1162,7 @@ static int imx789_set_pad_format(struct v4l2_subdev *sd,
+@@ -888,7 +1163,7 @@ static int imx789_set_pad_format(struct v4l2_subdev *sd,
  	const struct imx789_mode *mode;
  	int ret;
  
@@ -421,7 +421,7 @@ index 6d5e63309b0..1c68b934488 100644
  				      width, height, fmt->format.width,
  				      fmt->format.height);
  
-@@ -929,8 +1204,8 @@ static int imx789_get_selection(struct v4l2_subdev *sd,
+@@ -931,8 +1206,8 @@ static int imx789_get_selection(struct v4l2_subdev *sd,
  	case V4L2_SEL_TGT_CROP_BOUNDS:
  		sel->r.left = 0;
  		sel->r.top = 0;
@@ -432,7 +432,7 @@ index 6d5e63309b0..1c68b934488 100644
  		return 0;
  	}
  
-@@ -940,11 +1215,12 @@ static int imx789_get_selection(struct v4l2_subdev *sd,
+@@ -942,11 +1217,12 @@ static int imx789_get_selection(struct v4l2_subdev *sd,
  static int imx789_init_state(struct v4l2_subdev *sd,
  			     struct v4l2_subdev_state *state)
  {
@@ -447,7 +447,7 @@ index 6d5e63309b0..1c68b934488 100644
  		},
  	};
  
-@@ -965,11 +1241,11 @@ static int imx789_enable_streams(struct v4l2_subdev *sd,
+@@ -967,11 +1243,11 @@ static int imx789_enable_streams(struct v4l2_subdev *sd,
  		return ret;
  
  	fmt = v4l2_subdev_state_get_format(state, 0);
@@ -462,7 +462,7 @@ index 6d5e63309b0..1c68b934488 100644
  	if (ret)
  		goto err_put;
  
-@@ -1085,7 +1361,8 @@ static int imx789_power_off(struct device *dev)
+@@ -1087,7 +1363,8 @@ static int imx789_power_off(struct device *dev)
  
  static int imx789_init_controls(struct imx789 *sensor)
  {
@@ -472,7 +472,7 @@ index 6d5e63309b0..1c68b934488 100644
  	struct v4l2_fwnode_device_properties props;
  	struct v4l2_ctrl_handler *hdl = &sensor->ctrls;
  	struct v4l2_ctrl *ctrl;
-@@ -1098,14 +1375,12 @@ static int imx789_init_controls(struct imx789 *sensor)
+@@ -1100,14 +1377,12 @@ static int imx789_init_controls(struct imx789 *sensor)
  	v4l2_ctrl_handler_init(hdl, 12);
  
  	ctrl = v4l2_ctrl_new_int_menu(hdl, &imx789_ctrl_ops, V4L2_CID_LINK_FREQ,
@@ -489,7 +489,7 @@ index 6d5e63309b0..1c68b934488 100644
  
  	sensor->vblank = v4l2_ctrl_new_std(hdl, &imx789_ctrl_ops,
  					   V4L2_CID_VBLANK,
-@@ -1189,8 +1464,7 @@ static int imx789_parse_endpoint(struct imx789 *sensor)
+@@ -1191,8 +1466,7 @@ static int imx789_parse_endpoint(struct imx789 *sensor)
  
  	ret = v4l2_link_freq_to_bitmap(sensor->dev, ep.link_frequencies,
  				       ep.nr_of_link_frequencies,
@@ -499,7 +499,7 @@ index 6d5e63309b0..1c68b934488 100644
  out:
  	v4l2_fwnode_endpoint_free(&ep);
  
-@@ -1209,6 +1483,7 @@ static int imx789_probe(struct i2c_client *client)
+@@ -1211,6 +1485,7 @@ static int imx789_probe(struct i2c_client *client)
  		return -ENOMEM;
  
  	sensor->dev = dev;
@@ -507,7 +507,7 @@ index 6d5e63309b0..1c68b934488 100644
  
  	ret = imx789_parse_endpoint(sensor);
  	if (ret)
-@@ -1239,6 +1514,7 @@ static int imx789_probe(struct i2c_client *client)
+@@ -1241,6 +1516,7 @@ static int imx789_probe(struct i2c_client *client)
  		return PTR_ERR(sensor->regmap);
  
  	v4l2_i2c_subdev_init(&sensor->sd, client, &imx789_subdev_ops);
@@ -515,7 +515,7 @@ index 6d5e63309b0..1c68b934488 100644
  
  	ret = imx789_power_on(dev);
  	if (ret)
-@@ -1249,7 +1525,7 @@ static int imx789_probe(struct i2c_client *client)
+@@ -1251,7 +1527,7 @@ static int imx789_probe(struct i2c_client *client)
  		dev_err_probe(dev, ret, "failed to read chip id\n");
  		goto err_power_off;
  	}
@@ -524,7 +524,7 @@ index 6d5e63309b0..1c68b934488 100644
  		ret = dev_err_probe(dev, -ENODEV, "unexpected chip id 0x%04llx\n",
  				    id);
  		goto err_power_off;
-@@ -1318,7 +1594,8 @@ static DEFINE_RUNTIME_DEV_PM_OPS(imx789_pm_ops, imx789_power_off,
+@@ -1320,7 +1596,8 @@ static DEFINE_RUNTIME_DEV_PM_OPS(imx789_pm_ops, imx789_power_off,
  				 imx789_power_on, NULL);
  
  static const struct of_device_id imx789_of_match[] = {
@@ -534,10 +534,13 @@ index 6d5e63309b0..1c68b934488 100644
  	{ }
  };
  MODULE_DEVICE_TABLE(of, imx789_of_match);
-@@ -1334,5 +1611,5 @@ static struct i2c_driver imx789_driver = {
+@@ -1336,5 +1613,5 @@ static struct i2c_driver imx789_driver = {
  };
  module_i2c_driver(imx789_driver);
  
 -MODULE_DESCRIPTION("Sony IMX789 image sensor driver");
 +MODULE_DESCRIPTION("Sony IMX789/IMX766 image sensor driver");
  MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

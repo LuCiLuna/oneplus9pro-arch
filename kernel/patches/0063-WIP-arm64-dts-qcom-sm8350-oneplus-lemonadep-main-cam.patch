@@ -1,8 +1,8 @@
-From ee87af5b903cfb7c106ef5a84508aba871ec447c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 00:57:58 +0000
-Subject: [PATCH 063/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: main
- camera focus motor
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: main camera
+ focus motor
 
 The AK7377 VCM driver of the main camera sits at 0x0c on CCI0 bus 0,
 powered from pm8350c L9; it is register compatible with the AK7375.
@@ -40,3 +40,6 @@ index 280e9d2adf0..b9e7fcc5465 100644
  	/* Main camera module calibration */
  	eeprom@50 {
  		compatible = "atmel,24c128";
+-- 
+2.56.1
+

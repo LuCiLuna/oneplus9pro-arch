@@ -1,8 +1,7 @@
-From f25f590068d7191d6a623a02b0718f1c9c90901e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 14:29:18 -0600
-Subject: [PATCH 099/114] interconnect: qcom: sm8350: link qns_pcie to
- qnm_gemnoc_pcie
+Subject: [PATCH] interconnect: qcom: sm8350: link qns_pcie to qnm_gemnoc_pcie
 
 qns_pcie has no links, so chm_apps can't reach xs_pcie_0 or xs_pcie_1 even
 though qnm_gemnoc_pcie exists and links to both. A cpu-pcie path request
@@ -27,3 +26,6 @@ index d92c26bee59..857e5162007 100644
  };
  
  static struct qcom_icc_node srvc_even_gemnoc = {
+-- 
+2.56.1
+

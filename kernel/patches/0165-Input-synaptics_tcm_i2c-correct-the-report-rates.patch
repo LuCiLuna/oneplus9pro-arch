@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 05:46:43 -0600
+Subject: [PATCH] Input: synaptics_tcm_i2c - correct the report rates
+
+The rate table was wrong for the S3908 of the OnePlus 9 Pro. Counting
+reports shows that 1 and 3 give 120 Hz and 4 gives about 235 Hz, its
+maximum; 1 is 360 Hz only on the S3910. The 360 Hz setting therefore ran
+at 120 Hz. Offer 120 and 240 Hz.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ drivers/input/touchscreen/synaptics_tcm_i2c.c | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/input/touchscreen/synaptics_tcm_i2c.c b/drivers/input/touchscreen/synaptics_tcm_i2c.c
+index 32f85143baf..c6604199392 100644
+--- a/drivers/input/touchscreen/synaptics_tcm_i2c.c
++++ b/drivers/input/touchscreen/synaptics_tcm_i2c.c
+@@ -390,16 +390,17 @@ static int syna_set_dynamic_config(struct syna_tcm *ts, u8 id, u16 value)
+ }
+ 
+ /*
+- * Report rates and their dynamic config values, from the stock OnePlus
+- * driver. Stock runs at 120 Hz and raises the rate to 360 Hz in game mode.
++ * Report rates and their dynamic config values, as measured on the S3908 of a
++ * OnePlus 9 Pro: 1 and 3 report at 120 Hz and 4 at about 235 Hz, its maximum.
++ * 2, the stock driver's game mode value, only raises the rate together with
++ * the game mode settings. The S3910 numbers them differently (1 is 360 Hz).
+  */
+ static const struct {
+ 	unsigned int hz;
+ 	u16 value;
+ } syna_report_rates[] = {
+-	{ 120, 0x02 },
+-	{ 240, 0x03 },
+-	{ 360, 0x01 },
++	{ 120, 0x03 },
++	{ 240, 0x04 },
+ };
+ 
+ /* Called with ts->lock held */
+-- 
+2.56.1
+

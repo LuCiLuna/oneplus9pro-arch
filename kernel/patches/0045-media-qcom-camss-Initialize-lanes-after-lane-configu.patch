@@ -1,8 +1,8 @@
-From 2458d024208ee52d6031ee177b048f6f3d14a83d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: David Heidelberg <david@ixit.cz>
 Date: Thu, 4 Dec 2025 17:32:38 +0100
-Subject: [PATCH 045/114] media: qcom: camss: Initialize lanes after lane
- configuration is available
+Subject: [PATCH] media: qcom: camss: Initialize lanes after lane configuration
+ is available
 
 The lanes must not be initialized before the driver has access to
 the lane configuration, as it depends on whether D-PHY or C-PHY mode
@@ -20,7 +20,7 @@ Signed-off-by: David Heidelberg <david@ixit.cz>
  1 file changed, 93 insertions(+), 38 deletions(-)
 
 diff --git a/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c b/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
-index dfcd9ed2eb7..5c07aa9d19c 100644
+index 2bada16279e..1f308c7fc59 100644
 --- a/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
 +++ b/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
 @@ -1168,6 +1168,98 @@ static void csiphy_lanes_enable(struct csiphy_device *csiphy,
@@ -177,3 +177,6 @@ index dfcd9ed2eb7..5c07aa9d19c 100644
  		break;
  	}
  
+-- 
+2.56.1
+

@@ -1,7 +1,7 @@
-From 1f517f78340bfed06f41e6efc97a91eaee895f36 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 09:23:06 +0000
-Subject: [PATCH 011/114] arm64: dts: qcom: sm8350-lemonadep: working splash
+Subject: [PATCH] arm64: dts: qcom: sm8350-lemonadep: working splash
  framebuffer console
 
 ABL scans the splash at 1080x2412 (VIG0+VIG1 540-wide halves, stride
@@ -50,3 +50,6 @@ index 78f09af8dfd..2fc3cb3929c 100644
 +&dispcc {
 +	status = "disabled";
 +};
+-- 
+2.56.1
+

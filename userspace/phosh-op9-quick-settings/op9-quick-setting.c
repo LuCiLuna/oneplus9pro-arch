@@ -3,7 +3,7 @@
  * remembers the choice and applies it again when phosh starts.
  *
  * Built twice, with OP9_QS_TOUCH_RATE or OP9_QS_NATURAL_COLOUR:
- *   touch-rate      the touchscreen's report rate, 360 Hz or stock's 120 Hz
+ *   touch-rate      the touchscreen's report rate, 240 Hz or 120 Hz
  *   natural-colour  sRGB colours (stock's "Natural") or the panel's native
  *                   wide gamut (stock's default "Vivid")
  *
@@ -20,12 +20,13 @@
 #if defined(OP9_QS_TOUCH_RATE)
 # define QS_QUERY	g_io_phosh_plugin_op9_touch_rate_quick_setting_query
 # define QS_ID		"op9-touch-rate-quick-setting"
+/* The key keeps its old name, so that a saved choice survives the update */
 # define QS_KEY		"touch-360hz"
 # define QS_GLOB_DIR	"/sys/bus/i2c/drivers/synaptics-tcm-i2c"
 # define QS_GLOB_FILE	"report_rate"
-# define QS_ON_VALUE	"360"
+# define QS_ON_VALUE	"240"
 # define QS_OFF_VALUE	"120"
-# define QS_ON_INFO	"Touch 360 Hz"
+# define QS_ON_INFO	"Touch 240 Hz"
 # define QS_OFF_INFO	"Touch 120 Hz"
 # define QS_ICON	"input-touchpad-symbolic"
 # define QsType		PhoshOp9TouchRateQuickSetting

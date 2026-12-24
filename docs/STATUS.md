@@ -1,6 +1,12 @@
 # Status
 
-Tested on one T-Mobile LE2127 running kernel 7.3 with this patch series.
+Tested on one T-Mobile LE2127 running kernel 7.4 with this patch series.
+
+On 7.4 these were checked on 2026-12-24: booting, the display, touch,
+Wi-Fi, Bluetooth powering on, the modem connecting to LTE, all five cameras streaming at 30 fps,
+off-screen GPU rendering, hardware decoding of H.264, HEVC and VP9, H.264 encoding, and suspending
+to s2idle and waking with Wi-Fi, the modem and the touch rate intact. The rest of this page was
+tested on 7.3 and hasn't been rerun, including the charge limit, calls and Phosh's own features.
 
 The modem features (mobile data, calls, SMS, MMS, GPS and call audio), the earpiece, the speaker
 limiter and charging to full were tested on the current series. Wi-Fi, sleep, video decoding, Bluetooth,
@@ -9,8 +15,8 @@ were tested after memory scaling was added, before the modem was running. The ot
 tested on earlier builds of the series and haven't been rerun since. The stock-tuning features of
 2026-11-08 (see below) were checked on the phone through registers, metadata and frame captures;
 how they look and sound hasn't been judged in daylight or by ear yet. Hardware video encoding was
-tested on 2026-12-13, with patches 0150–0153 and 0155–0159, and 10-bit HEVC decoding with patch
-0154.
+tested on 2026-12-13, with patches 0149–0152 and 0154–0158, and 10-bit HEVC decoding with patch
+0153.
 
 ## Numbers
 
@@ -44,6 +50,9 @@ tested on 2026-12-13, with patches 0150–0153 and 0155–0159, and 10-bit HEVC 
   FFmpeg's `h264_v4l2m2m` can crash at sizes the driver pads, such as 1280x720 (736 lines), because
   it copies the padded height out of the smaller source frame; GStreamer's `v4l2h264enc` and
   `v4l2h265enc` handle them.
+  A synthetic 1080p60 clip encoded with FFmpeg's `h264_v4l2m2m` came out at 20 Mbit/s for a target of
+  8, and decoding that file with FFmpeg's `h264_v4l2m2m` crashed the video firmware. Both happen on
+  7.3 and 7.4 alike; the cause isn't known. The same file decodes with GStreamer.
 - **10-bit video:** HEVC Main 10 decodes to P010 (checked identical to software decoding, 720p to
   4K) with GStreamer's `v4l2h265dec`. FFmpeg's `hevc_v4l2m2m` can't take P010 from a V4L2 decoder
   yet, so it fails on 10-bit streams.
@@ -79,7 +88,9 @@ tested on 2026-12-13, with patches 0150–0153 and 0155–0159, and 10-bit HEVC 
   within 5 seconds.
 - **YouTube in Firefox:** the mobile page clips its left edge at the default zoom. Zooming that site
   to 80% fixes it. The cause wasn't measured. Wikipedia, BBC News and a test page fit correctly.
-- **Waydroid:** Android can't use the cameras, phone calls or Bluetooth directly. Some apps refuse to
+- **Waydroid:** it doesn't run on 7.4, which only has the binder driver in Rust; this build doesn't
+  include it. The rest of this entry is from 7.3. Android can't use the cameras, phone calls or
+  Bluetooth directly. Some apps refuse to
   run because Waydroid doesn't pass Google's device integrity checks. Waydroid also makes the camera
   and video decoder devices readable and writable by every user. Android 17 wasn't tried: no ARM64
   image exists, and others report its window never appears on Waydroid 1.6.3.
@@ -166,14 +177,14 @@ and a faint ripple every 3 mm a finger travels on the trackpad.
 - Phosh and GNOME share the user's settings, so desktop mode keeps its own on-screen keyboard and
   window-button settings: each side saves the other's values when it starts. Otherwise GNOME pops
   up a keyboard on the TV for every text field, or Phosh's keyboard stays hidden.
-- Patch 0145 makes the haptics driver play each effect at its strength; before it, every vibration
+- Patch 0144 makes the haptics driver play each effect at its strength; before it, every vibration
   was the same.
 
 - `op9-desktop` is both the chooser under Phosh and the helper under GNOME. It writes GNOME's
   `monitors.xml` from the display's EDID before starting, so GNOME never opens on the phone first.
 - Between the two compositors, the kernel console redrew itself onto every screen and left planes
   that mutter can't move off it. `op9-kms-reset` unbinds the console and detaches leftover planes.
-- Patch 0144 keeps DP off the mixers and CTL the panel needs. Without it, the panel came back on
+- Patch 0143 keeps DP off the mixers and CTL the panel needs. Without it, the panel came back on
   other blocks after desktop mode and never drew a frame until a reboot.
 - GNOME scans out linear buffers: 10-bit UBWC-compressed ones showed black on DP.
 - Not done yet: docks (see Known problems) and MST hubs. The haptics driver uses the motor's
@@ -187,11 +198,11 @@ Hardware tuning copied from stock (a dump of LineageOS's vendor files and OnePlu
 |---|---|---|
 | Cameras | Stock's colour correction matrices for the main, ultrawide, telephoto and front cameras, from the Chromatix tuning, in the libcamera tuning files | Frames through PipeWire, as Snapshot gets them, with and without: mean saturation 0.47 → 0.61 (main) and 0.54 → 0.63 (front) in a room lit by monitors and a torch |
 | Display | High-brightness mode (600–800 nits, stock's sunlight boost) switched on above 10,000 lux by `op9-sunlight-hbm`; the slider's range is unchanged | Panel registers read back: `0x53` = `0xe0` and level 4095 in HBM, `0x28` and 2047 after |
-| Display | Optional Natural colour: sRGB mapped onto the panel's Display P3 gamut by the display engine's colour matrix (patch 0148). Vivid, the panel's native gamut, stays the default | DSPPs reserved for the built-in display; switching logs no errors. Not yet judged by eye |
-| Touch | Optional 360 Hz report rate (stock: 120 Hz, 360 Hz in game mode), patch 0146 | The controller accepts the setting; the rate hasn't been timed |
+| Display | Optional Natural colour: sRGB mapped onto the panel's Display P3 gamut by the display engine's colour matrix (patch 0147). Vivid, the panel's native gamut, stays the default | DSPPs reserved for the built-in display; switching logs no errors. Not yet judged by eye |
+| Touch | Optional 240 Hz report rate (default 120 Hz), patches 0145 and 0165 | Reports counted while dragging: 120 Hz, and about 235 Hz at the 240 Hz setting. The 360 Hz setting of v0.2 really ran at 120 Hz |
 | Headphones | Stock's class-H HiFi amplifier mode and headset mic gain (ADC2 12, about 3 dB more) | Mixer values read back; not listened to |
 
-The Natural colour and 360 Hz settings are quick settings (`userspace/phosh-op9-quick-settings`)
+The Natural colour and 240 Hz settings are quick settings (`userspace/phosh-op9-quick-settings`)
 that remember their state. Not copied, and why:
 
 - **Speaker processing:** stock's speaker protection, EQ and multiband DRC are NXP's algorithm in
@@ -228,8 +239,8 @@ auth token without that storage. The full write-up, including the RPMB UNIT ATTE
    and the install replayed from scratch with it
 5. Get a display from USB-C docks
 6. Test an analog USB-C headset and a Bluetooth headset's microphone
-7. Judge the stock camera colours in daylight, tune the sunlight HBM thresholds outdoors, time the
-   360 Hz touch rate, then improve camera quality and check video recording
+7. Judge the stock camera colours in daylight, tune the sunlight HBM thresholds outdoors,
+   then improve camera quality and check video recording
 8. Add a user-facing NFC app (`neard` isn't in the Arch Linux ARM repos)
 9. Build the `userspace/` packages in CI on an ARM runner, so the install guide's package steps are
    checked on every change

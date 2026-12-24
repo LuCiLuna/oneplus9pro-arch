@@ -1,8 +1,8 @@
-From 47987b112679bf8dc86258736bcedbaea54bc1db Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 23:20:18 +0000
-Subject: [PATCH 058/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep:
- camera EEPROMs, IMX789 binned link rate
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: camera
+ EEPROMs, IMX789 binned link rate
 
 Add the calibration EEPROMs of the main, ultrawide, front and telephoto
 modules (addresses from the CamX module data) as read-only AT24s, and
@@ -84,3 +84,6 @@ index c582e058539..3f2e22ce24e 100644
  };
  
  &i2c19 {
+-- 
+2.56.1
+

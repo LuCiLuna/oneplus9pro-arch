@@ -1,7 +1,7 @@
-From b03e6088e689fcfba3224797736a481e8b22def8 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 04:15:27 +0000
-Subject: [PATCH 078/114] i2c: qcom-geni: reclaim the TX ring after GPI reads
+Subject: [PATCH] i2c: qcom-geni: reclaim the TX ring after GPI reads
 
 For a read message the TX channel gets a config TRE and a GO TRE that is
 linked to the RX DMA TRE, but neither asks for an event. Nothing then
@@ -24,7 +24,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 28 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/dma/qcom/gpi.c b/drivers/dma/qcom/gpi.c
-index a5055a6273a..5c1ad3d2830 100644
+index d3c3d0f35af..9bbe35683f1 100644
 --- a/drivers/dma/qcom/gpi.c
 +++ b/drivers/dma/qcom/gpi.c
 @@ -1668,10 +1668,18 @@ static int gpi_create_i2c_tre(struct gchan *chan, struct gpi_desc *desc,
@@ -49,10 +49,10 @@ index a5055a6273a..5c1ad3d2830 100644
  
  	if (i2c->op == I2C_READ || i2c->multi_msg == false) {
 diff --git a/drivers/i2c/busses/i2c-qcom-geni.c b/drivers/i2c/busses/i2c-qcom-geni.c
-index c4c6202ff15..41efb5ecdfe 100644
+index 762505fc8ec..c501ca76a89 100644
 --- a/drivers/i2c/busses/i2c-qcom-geni.c
 +++ b/drivers/i2c/busses/i2c-qcom-geni.c
-@@ -616,6 +616,20 @@ static void i2c_gpi_cb_result(void *cb, const struct dmaengine_result *result)
+@@ -629,6 +629,20 @@ static void i2c_gpi_cb_result(void *cb, const struct dmaengine_result *result)
  	complete(&gi2c->done);
  }
  
@@ -73,7 +73,7 @@ index c4c6202ff15..41efb5ecdfe 100644
  static void geni_i2c_gpi_unmap(struct geni_i2c_dev *gi2c, struct i2c_msg *msg,
  			       void *tx_buf, dma_addr_t tx_addr,
  			       void *rx_buf, dma_addr_t rx_addr)
-@@ -789,7 +803,10 @@ static int geni_i2c_gpi(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[],
+@@ -802,7 +816,10 @@ static int geni_i2c_gpi(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[],
  		goto err_config;
  	}
  
@@ -85,3 +85,6 @@ index c4c6202ff15..41efb5ecdfe 100644
  	desc->callback_param = gi2c;
  
  	if (!((msgs[msg_idx].flags & I2C_M_RD) && op == I2C_WRITE))
+-- 
+2.56.1
+

@@ -1,7 +1,7 @@
-From 8272617cab6d31424775d6959591cfc3bf1bb664 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 01:57:42 +0000
-Subject: [PATCH 068/114] WIP: wifi: ath11k: more QCA6490 v1 bring-up knobs
+Subject: [PATCH] WIP: wifi: ath11k: more QCA6490 v1 bring-up knobs
 
 Limit the v1 part to the 4 vdevs the vendor driver asks for, and add
 experiment parameters: op9_ddr_start/op9_ddr_size send the host IOVA
@@ -22,10 +22,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  5 files changed, 84 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/net/wireless/ath/ath11k/core.c b/drivers/net/wireless/ath/ath11k/core.c
-index 874767ace15..af0c7991044 100644
+index 63aa48bd93f..3b379bd0a01 100644
 --- a/drivers/net/wireless/ath/ath11k/core.c
 +++ b/drivers/net/wireless/ath/ath11k/core.c
-@@ -2640,6 +2640,8 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
+@@ -2635,6 +2635,8 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
  		qca6490v1_regs.hal_seq_wcss_umac_ce1_dst_reg = wcn6855_regs.hal_seq_wcss_umac_ce1_dst_reg;
  		ab->hw_params.regs = &qca6490v1_regs;
  		ab->hw_params.fix_l1ss = false;
@@ -171,7 +171,7 @@ index 350816c81ee..519e72542f6 100644
  
  struct qmi_wlanfw_host_cap_resp_msg_v01 {
 diff --git a/drivers/net/wireless/ath/ath11k/wmi.c b/drivers/net/wireless/ath/ath11k/wmi.c
-index bbca275a828..d7239b3d934 100644
+index 08fd6795ed9..443e49aeb75 100644
 --- a/drivers/net/wireless/ath/ath11k/wmi.c
 +++ b/drivers/net/wireless/ath/ath11k/wmi.c
 @@ -90,6 +90,9 @@ struct wmi_tlv_mgmt_rx_parse {
@@ -198,3 +198,6 @@ index bbca275a828..d7239b3d934 100644
  
  	init_param.num_band_to_mac = ab->num_radios;
  	ath11k_fill_band_to_mac_param(ab, init_param.band_to_mac);
+-- 
+2.56.1
+

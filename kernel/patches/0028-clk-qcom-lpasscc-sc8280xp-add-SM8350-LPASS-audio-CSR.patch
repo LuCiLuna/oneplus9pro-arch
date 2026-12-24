@@ -1,8 +1,8 @@
-From 6ebb3f839d01459567b0b06cfb90e8dce13c9133 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:37:50 +0000
-Subject: [PATCH 028/114] clk: qcom: lpasscc-sc8280xp: add SM8350 LPASS audio
- CSR resets
+Subject: [PATCH] clk: qcom: lpasscc-sc8280xp: add SM8350 LPASS audio CSR
+ resets
 
 SM8350 has the RX, TX and WSA SoundWire clock gate controls in the LPASS
 audio CSR block (0x32a9000 + 0xa0/0xa8/0xb0). SoundWire v1.6 needs them
@@ -66,3 +66,6 @@ index 00000000000..91aee3f1078
 +#define LPASS_AUDIO_SWR_WSA_CGCR	2
 +
 +#endif
+-- 
+2.56.1
+

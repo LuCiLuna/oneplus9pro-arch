@@ -1,7 +1,7 @@
-From 962aec167f7ec3443bd9e08ddd39d46d514f1184 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 09:42:11 +0000
-Subject: [PATCH 090/114] arm64: dts: qcom: sm8350-oneplus: enable USB3 PHY and
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus: enable USB3 PHY and
  DisplayPort alt mode
 
 Wire the QMP USB3/DP combo PHY into the Type-C graph: pmic_glink's
@@ -125,3 +125,6 @@ index 3111cf0046e..f64bbf847e1 100644
  &mdss_dsi0 {
  	status = "okay";
  };
+-- 
+2.56.1
+

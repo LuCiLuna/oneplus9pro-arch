@@ -1,8 +1,8 @@
-From b8cd71bf3c17851d07ec47e84a95b2d420eb96fd Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 00:52:53 +0000
-Subject: [PATCH 062/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: mono
- camera, rear module rotations
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: mono camera,
+ rear module rotations
 
 GC02M1B on CCI0 bus 1 and CSIPHY3 (one lane): MCLK4, reset GPIO 117,
 AVDD switched from BOB by GPIO 66. The mono and telephoto modules are
@@ -126,3 +126,6 @@ index 3395e5688f4..280e9d2adf0 100644
  	cam_mclk3_active: cam-mclk3-active-state {
  		pins = "gpio103";
  		function = "cam_mclk";
+-- 
+2.56.1
+

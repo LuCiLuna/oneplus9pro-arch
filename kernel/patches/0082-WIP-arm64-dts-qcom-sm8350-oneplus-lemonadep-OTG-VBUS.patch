@@ -1,8 +1,8 @@
-From f632f607dc2affeb9a8bcdbbc089494090a56934 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 06:12:31 +0000
-Subject: [PATCH 082/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: OTG
- VBUS boost GPIO
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: OTG VBUS
+ boost GPIO
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -59,3 +59,6 @@ index 649f7605641..831f1524d05 100644
  	tert_mi2s_active: tert-mi2s-active-state {
  		sck-pins {
  			pins = "gpio120";
+-- 
+2.56.1
+

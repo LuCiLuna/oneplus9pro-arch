@@ -1,8 +1,7 @@
-From 81dcdc43770ecf1e0cb3b7f1317ee7726273186a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 18:53:04 +0000
-Subject: [PATCH 053/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: main
- camera
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: main camera
 
 Add the IMX789 main camera on CCI0 bus 0 / CSIPHY1 (C-PHY) with its
 GPIO-switched rails, and disable the second PM8008, which does not
@@ -180,3 +179,6 @@ index 0439531d152..cf7e402827a 100644
 +&pm8008j {
 +	status = "disabled";
 +};
+-- 
+2.56.1
+

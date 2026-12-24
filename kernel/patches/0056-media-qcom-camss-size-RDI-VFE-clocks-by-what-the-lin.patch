@@ -1,8 +1,8 @@
-From 1d228d1c501a76efb89203494d0ab77c432b4778 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 23:20:18 +0000
-Subject: [PATCH 056/114] media: qcom: camss: size RDI VFE clocks by what the
- link carries
+Subject: [PATCH] media: qcom: camss: size RDI VFE clocks by what the link
+ carries
 
 The VFE clock for an RDI line is derived from the sensor's
 V4L2_CID_PIXEL_RATE. For a binning sensor that is the pixel array
@@ -20,10 +20,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 46 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/media/platform/qcom/camss/camss-vfe.c b/drivers/media/platform/qcom/camss/camss-vfe.c
-index 8d3cffc289c..600d485d268 100644
+index 4acc658e2db..fd3af5b4833 100644
 --- a/drivers/media/platform/qcom/camss/camss-vfe.c
 +++ b/drivers/media/platform/qcom/camss/camss-vfe.c
-@@ -939,6 +939,46 @@ static bool vfe_check_clock_levels(struct camss_clock *clock)
+@@ -935,6 +935,46 @@ static bool vfe_check_clock_levels(struct camss_clock *clock)
  	return false;
  }
  
@@ -70,7 +70,7 @@ index 8d3cffc289c..600d485d268 100644
  /*
   * vfe_set_clock_rates - Calculate and set clock rates on VFE module
   * @vfe: VFE device
-@@ -978,7 +1018,9 @@ static int vfe_set_clock_rates(struct vfe_device *vfe)
+@@ -974,7 +1014,9 @@ static int vfe_set_clock_rates(struct vfe_device *vfe)
  					bpp = camss_format_get_bpp(l->formats,
  								   l->nformats,
  								   l->fmt[MSM_VFE_PAD_SINK].code);
@@ -81,7 +81,7 @@ index 8d3cffc289c..600d485d268 100644
  				}
  
  				if (min_rate < tmp)
-@@ -1059,7 +1101,9 @@ static int vfe_check_clock_rates(struct vfe_device *vfe)
+@@ -1055,7 +1097,9 @@ static int vfe_check_clock_rates(struct vfe_device *vfe)
  					bpp = camss_format_get_bpp(l->formats,
  								   l->nformats,
  								   l->fmt[MSM_VFE_PAD_SINK].code);
@@ -92,3 +92,6 @@ index 8d3cffc289c..600d485d268 100644
  				}
  
  				if (min_rate < tmp)
+-- 
+2.56.1
+

@@ -1,7 +1,7 @@
-From 6c88305a61c34ef863ed68bb9c0a9c11e452cb72 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 23:22:57 -0600
-Subject: [PATCH 106/114] arm64: dts: qcom: sm8350-oneplus: add the SN100T NFC
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus: add the SN100T NFC
  controller
 
 It speaks NCI 2.0 over I2C with the same framing as the PN7xx parts, so
@@ -35,3 +35,6 @@ index f3a7b2ff93d..e7448179255 100644
  };
  
  &gpi_dma0 {
+-- 
+2.56.1
+

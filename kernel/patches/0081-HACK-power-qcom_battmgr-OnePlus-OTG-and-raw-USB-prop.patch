@@ -1,8 +1,8 @@
-From 3b51d21c56ff809b545efebcaa85e5050e1bf77c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 06:12:31 +0000
-Subject: [PATCH 081/114] HACK: power: qcom_battmgr: OnePlus OTG and raw USB
- property debugfs
+Subject: [PATCH] HACK: power: qcom_battmgr: OnePlus OTG and raw USB property
+ debugfs
 
 The OnePlus 9 Pro charger firmware keeps the Type-C port sink only until
 the AP sets its OTG_AP_ENABLE and OTG_SWITCH USB properties (22, 23), and
@@ -23,7 +23,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 183 insertions(+)
 
 diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index c4cacd64724..279bb135898 100644
+index bd3f60e9e8d..c62f39be6cf 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
 @@ -5,7 +5,10 @@
@@ -74,7 +74,7 @@ index c4cacd64724..279bb135898 100644
  	/*
  	 * @lock is used to prevent concurrent power supply requests to the
  	 * firmware, as it then stops responding.
-@@ -1218,7 +1244,29 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
+@@ -1219,7 +1245,29 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
  	case NOTIF_WLS_PROPERTY:
  		power_supply_changed(battmgr->wls_psy);
  		break;
@@ -104,7 +104,7 @@ index c4cacd64724..279bb135898 100644
  		dev_err(battmgr->dev, "unknown notification: %#x\n", notification);
  		break;
  	}
-@@ -1495,6 +1543,8 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
+@@ -1522,6 +1570,8 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  		if (battmgr->error)
  			goto out_complete;
  
@@ -113,7 +113,7 @@ index c4cacd64724..279bb135898 100644
  		switch (property) {
  		case USB_ONLINE:
  			battmgr->usb.online = le32_to_cpu(resp->intval.value);
-@@ -1559,6 +1609,9 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
+@@ -1586,6 +1636,9 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  		break;
  	case BATTMGR_REQUEST_NOTIFICATION:
  	case BATTMGR_CHG_CTRL_LIMIT_EN:
@@ -123,7 +123,7 @@ index c4cacd64724..279bb135898 100644
  		battmgr->error = 0;
  		break;
  	default:
-@@ -1598,6 +1651,56 @@ static void qcom_battmgr_enable_worker(struct work_struct *work)
+@@ -1625,6 +1678,56 @@ static void qcom_battmgr_enable_worker(struct work_struct *work)
  	ret = qcom_battmgr_request(battmgr, &req, sizeof(req));
  	if (ret)
  		dev_err(battmgr->dev, "failed to request power notifications\n");
@@ -180,7 +180,7 @@ index c4cacd64724..279bb135898 100644
  }
  
  static void qcom_battmgr_pdr_notify(void *priv, int state)
-@@ -1625,6 +1728,66 @@ static const struct of_device_id qcom_battmgr_of_variants[] = {
+@@ -1652,6 +1755,66 @@ static const struct of_device_id qcom_battmgr_of_variants[] = {
  
  static char *qcom_battmgr_battery[] = { "battery" };
  
@@ -247,7 +247,7 @@ index c4cacd64724..279bb135898 100644
  static int qcom_battmgr_probe(struct auxiliary_device *adev,
  			      const struct auxiliary_device_id *id)
  {
-@@ -1723,6 +1886,22 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
+@@ -1750,6 +1913,22 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  	if (ret)
  		return ret;
  
@@ -270,7 +270,7 @@ index c4cacd64724..279bb135898 100644
  	battmgr->client = devm_pmic_glink_client_alloc(dev, PMIC_GLINK_OWNER_BATTMGR,
  						       qcom_battmgr_callback,
  						       qcom_battmgr_pdr_notify,
-@@ -1732,6 +1911,10 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
+@@ -1759,6 +1938,10 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  
  	pmic_glink_client_register(battmgr->client);
  
@@ -281,3 +281,6 @@ index c4cacd64724..279bb135898 100644
  	return 0;
  }
  
+-- 
+2.56.1
+

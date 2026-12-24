@@ -1,8 +1,7 @@
-From c9ba09aaa4db58824327a51cf1219bf59b1e462a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:09:14 +0000
-Subject: [PATCH 027/114] arm64: dts: qcom: sm8350-oneplus-lemonadep: add
- speakers
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus-lemonadep: add speakers
 
 Two TFA9874 amplifiers on i2c19 (top/earpiece at 0x34, bottom at 0x35)
 fed by tertiary MI2S SD1, with a q6asm/q6afe sound card.
@@ -150,3 +149,6 @@ index 1c333b9037e..90e8fbf85df 100644
  	tp_enable_2v8: tp-2v8-enable-state {
  		pins = "gpio31", "gpio197";
  		function = "gpio";
+-- 
+2.56.1
+

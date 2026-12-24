@@ -1,8 +1,8 @@
-From 9c9d6a0ab353bbbb5018b80ac5b70c7c2fbfbfab Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 09:16:01 +0000
-Subject: [PATCH 010/114] HACK: OnePlus 9 Pro bring-up: built-in DTB, Gunyah
- wdt, splash autorefresh
+Subject: [PATCH] HACK: OnePlus 9 Pro bring-up: built-in DTB, Gunyah wdt,
+ splash autorefresh
 
 The stock ABL only boots DTBs its downstream DTBO overlay applies to, so
 hand it the stock DTB and switch to a built-in mainline DTB in
@@ -24,10 +24,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 drivers/soc/qcom/op9-splash-autorefresh.c
 
 diff --git a/arch/arm64/Kconfig b/arch/arm64/Kconfig
-index cab741a695f..46235c323bc 100644
+index dc4292f29a7..6e6f64de061 100644
 --- a/arch/arm64/Kconfig
 +++ b/arch/arm64/Kconfig
-@@ -2594,6 +2594,19 @@ config DMI
+@@ -2643,6 +2643,19 @@ config DMI
  	  However, even with this option, the resultant kernel should
  	  continue to boot on existing non-UEFI platforms.
  
@@ -79,7 +79,7 @@ index 87d94653c61..78f09af8dfd 100644
  
  &display_panel {
 diff --git a/arch/arm64/kernel/Makefile b/arch/arm64/kernel/Makefile
-index ea66339435b..ce853ef7737 100644
+index fc5d1a0c38b..265e923b2f2 100644
 --- a/arch/arm64/kernel/Makefile
 +++ b/arch/arm64/kernel/Makefile
 @@ -90,3 +90,4 @@ endif
@@ -103,10 +103,10 @@ index 00000000000..5a69ff08d31
 +	.global __op9_dtb_end
 +__op9_dtb_end:
 diff --git a/arch/arm64/kernel/setup.c b/arch/arm64/kernel/setup.c
-index 29c6100f0c5..b307d0a373b 100644
+index a707deba6ae..3958f2cfe1f 100644
 --- a/arch/arm64/kernel/setup.c
 +++ b/arch/arm64/kernel/setup.c
-@@ -27,6 +27,7 @@
+@@ -28,6 +28,7 @@
  #include <linux/proc_fs.h>
  #include <linux/memblock.h>
  #include <linux/of_fdt.h>
@@ -200,10 +200,10 @@ index 29c6100f0c5..b307d0a373b 100644
  	name = of_flat_dt_get_machine_name();
  	if (!name)
 diff --git a/drivers/soc/qcom/Makefile b/drivers/soc/qcom/Makefile
-index 798643be359..cab124305a0 100644
+index bddd6f0a583..86092860c25 100644
 --- a/drivers/soc/qcom/Makefile
 +++ b/drivers/soc/qcom/Makefile
-@@ -41,3 +41,4 @@ qcom_ice-objs			+= ice.o
+@@ -42,3 +42,4 @@ qcom_ice-objs			+= ice.o
  obj-$(CONFIG_QCOM_INLINE_CRYPTO_ENGINE)	+= qcom_ice.o
  obj-$(CONFIG_QCOM_PBS) +=	qcom-pbs.o
  obj-$(CONFIG_QCOM_UBWC_CONFIG) += ubwc_config.o
@@ -321,3 +321,6 @@ index 00000000000..c5582dda518
 +	return 0;
 +}
 +early_initcall(op9_splash_autorefresh);
+-- 
+2.56.1
+

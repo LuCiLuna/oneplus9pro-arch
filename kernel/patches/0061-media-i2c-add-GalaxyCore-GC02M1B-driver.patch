@@ -1,7 +1,7 @@
-From 7695bbdd29082acbb4b6f30554c6841978f3d6b3 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 00:52:53 +0000
-Subject: [PATCH 061/114] media: i2c: add GalaxyCore GC02M1B driver
+Subject: [PATCH] media: i2c: add GalaxyCore GC02M1B driver
 
 The GC02M1B is the 2 MP monochrome helper sensor of the OnePlus 9 Pro.
 One 1600x1200 Y10 mode at 30 fps over a single D-PHY lane at 672 Mbps,
@@ -15,12 +15,12 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  drivers/media/i2c/Kconfig   |  10 +
  drivers/media/i2c/Makefile  |   1 +
- drivers/media/i2c/gc02m1b.c | 797 ++++++++++++++++++++++++++++++++++++
- 3 files changed, 808 insertions(+)
+ drivers/media/i2c/gc02m1b.c | 799 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 810 insertions(+)
  create mode 100644 drivers/media/i2c/gc02m1b.c
 
 diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
-index 251a7e7f49a..d33a8ad437a 100644
+index afff1f6b4c7..8f98e104e38 100644
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
 @@ -60,6 +60,16 @@ config VIDEO_AR0521
@@ -41,7 +41,7 @@ index 251a7e7f49a..d33a8ad437a 100644
  	tristate "GalaxyCore GC0308 sensor support"
  	select V4L2_CCI_I2C
 diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
-index bb6abc63d95..86975f17abe 100644
+index 34fcf2b9149..8ef7425b998 100644
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
 @@ -37,6 +37,7 @@ obj-$(CONFIG_VIDEO_DW9719) += dw9719.o
@@ -54,10 +54,10 @@ index bb6abc63d95..86975f17abe 100644
  obj-$(CONFIG_VIDEO_GC05A2) += gc05a2.o
 diff --git a/drivers/media/i2c/gc02m1b.c b/drivers/media/i2c/gc02m1b.c
 new file mode 100644
-index 00000000000..4a201135ad7
+index 00000000000..736f439cd0b
 --- /dev/null
 +++ b/drivers/media/i2c/gc02m1b.c
-@@ -0,0 +1,797 @@
+@@ -0,0 +1,799 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * GalaxyCore GC02M1B monochrome image sensor driver
@@ -460,6 +460,7 @@ index 00000000000..4a201135ad7
 +}
 +
 +static int gc02m1b_set_pad_format(struct v4l2_subdev *sd,
++				  const struct v4l2_subdev_client_info *ci,
 +				  struct v4l2_subdev_state *state,
 +				  struct v4l2_subdev_format *fmt)
 +{
@@ -475,6 +476,7 @@ index 00000000000..4a201135ad7
 +}
 +
 +static int gc02m1b_get_selection(struct v4l2_subdev *sd,
++				 const struct v4l2_subdev_client_info *ci,
 +				 struct v4l2_subdev_state *state,
 +				 struct v4l2_subdev_selection *sel)
 +{
@@ -500,7 +502,7 @@ index 00000000000..4a201135ad7
 +		.which = V4L2_SUBDEV_FORMAT_TRY,
 +	};
 +
-+	return gc02m1b_set_pad_format(sd, state, &fmt);
++	return gc02m1b_set_pad_format(sd, NULL, state, &fmt);
 +}
 +
 +static int gc02m1b_enable_streams(struct v4l2_subdev *sd,
@@ -855,3 +857,6 @@ index 00000000000..4a201135ad7
 +
 +MODULE_DESCRIPTION("GalaxyCore GC02M1B monochrome image sensor driver");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

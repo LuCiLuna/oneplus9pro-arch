@@ -1,8 +1,8 @@
-From 25532fda1bc0d26e49c115f7742ce59fc63963aa Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 17:37:17 +0000
-Subject: [PATCH 016/114] WIP: drm/panel: add Samsung AMB670YF01 and enable MSM
- DSI on OnePlus 9 Pro
+Subject: [PATCH] WIP: drm/panel: add Samsung AMB670YF01 and enable MSM DSI on
+ OnePlus 9 Pro
 
 DSC command mode panel behind the Pixelworks Iris (left in analog bypass
 by the bootloader). Init sequence generated from the vendor fhd_sdc_60
@@ -74,10 +74,10 @@ index eec194e83e4..ffa0291f941 100644
 -	status = "disabled";
 -};
 diff --git a/drivers/gpu/drm/panel/Kconfig b/drivers/gpu/drm/panel/Kconfig
-index cbdf7b8f7f7..2d787668fe5 100644
+index 7a520b4d60f..37b80b9d4b3 100644
 --- a/drivers/gpu/drm/panel/Kconfig
 +++ b/drivers/gpu/drm/panel/Kconfig
-@@ -920,6 +920,18 @@ config DRM_PANEL_SAMSUNG_S6E88A0_AMS452EF01
+@@ -972,6 +972,18 @@ config DRM_PANEL_SAMSUNG_S6E88A0_AMS452EF01
  	select DRM_MIPI_DSI
  	select VIDEOMODE_HELPERS
  
@@ -97,10 +97,10 @@ index cbdf7b8f7f7..2d787668fe5 100644
  	tristate "Samsung ATNA33XC20 eDP panel"
  	depends on OF
 diff --git a/drivers/gpu/drm/panel/Makefile b/drivers/gpu/drm/panel/Makefile
-index 3b523cf3783..d242863eb63 100644
+index da5175909d5..2a8f8b68eca 100644
 --- a/drivers/gpu/drm/panel/Makefile
 +++ b/drivers/gpu/drm/panel/Makefile
-@@ -88,6 +88,7 @@ obj-$(CONFIG_DRM_PANEL_RENESAS_R69328) += panel-renesas-r69328.o
+@@ -92,6 +92,7 @@ obj-$(CONFIG_DRM_PANEL_RENESAS_R69328) += panel-renesas-r69328.o
  obj-$(CONFIG_DRM_PANEL_RONBO_RB070D30) += panel-ronbo-rb070d30.o
  obj-$(CONFIG_DRM_PANEL_SAMSUNG_AMS581VF01) += panel-samsung-ams581vf01.o
  obj-$(CONFIG_DRM_PANEL_SAMSUNG_AMS639RQ08) += panel-samsung-ams639rq08.o
@@ -581,3 +581,6 @@ index 00000000000..3f43eb2cfe8
 +
 +MODULE_DESCRIPTION("DRM driver for Samsung AMB670YF01 DSC cmd mode panel (OnePlus 9 Pro)");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

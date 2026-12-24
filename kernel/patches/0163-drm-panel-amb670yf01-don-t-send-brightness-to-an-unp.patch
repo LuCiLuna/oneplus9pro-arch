@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 05:46:43 -0600
+Subject: [PATCH] drm/panel: amb670yf01: don't send brightness to an unprepared
+ panel
+
+Userspace, for example systemd-backlight, can set the brightness before
+DRM prepares the panel. Keep the level and let drm_panel_enable() apply it
+once the DSI link is up.
+
+Assisted-by: Gemini
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ drivers/gpu/drm/panel/panel-samsung-amb670yf01.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/drivers/gpu/drm/panel/panel-samsung-amb670yf01.c b/drivers/gpu/drm/panel/panel-samsung-amb670yf01.c
+index c04850220f0..43700afd832 100644
+--- a/drivers/gpu/drm/panel/panel-samsung-amb670yf01.c
++++ b/drivers/gpu/drm/panel/panel-samsung-amb670yf01.c
+@@ -49,6 +49,7 @@ struct amb670yf01 {
+ 	/* Panel revision (DCS 0xdb); stock keeps revisions up to 2 out of HBM */
+ 	u8 id2;
+ 	bool id2_read;
++	bool prepared;
+ };
+ 
+ /*
+@@ -262,6 +263,8 @@ static int amb670yf01_prepare(struct drm_panel *panel)
+ 		return ret;
+ 	}
+ 
++	ctx->prepared = true;
++
+ 	return 0;
+ }
+ 
+@@ -269,6 +272,8 @@ static int amb670yf01_unprepare(struct drm_panel *panel)
+ {
+ 	struct amb670yf01 *ctx = to_amb670yf01(panel);
+ 
++	ctx->prepared = false;
++
+ 	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
+ 	gpiod_set_value_cansleep(ctx->vout_gpio, 0);
+ 	regulator_bulk_disable(ARRAY_SIZE(amb670yf01_supplies), ctx->supplies);
+@@ -370,6 +375,14 @@ static int amb670yf01_bl_update_status(struct backlight_device *bl)
+ 	u16 level = brightness;
+ 	int ret;
+ 
++	/*
++	 * Userspace (e.g. systemd-backlight) can write brightness before DRM
++	 * prepares the panel; keep the requested level in bl->props and let
++	 * drm_panel_enable() apply it once the DSI link is up.
++	 */
++	if (!ctx->prepared)
++		return 0;
++
+ 	/* The slider keeps working in high-brightness mode, over its range */
+ 	if (hbm)
+ 		level = AMB670YF01_HBM_MIN +
+-- 
+2.56.1
+

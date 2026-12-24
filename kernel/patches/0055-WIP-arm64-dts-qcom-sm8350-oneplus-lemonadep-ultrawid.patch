@@ -1,8 +1,8 @@
-From 5049693739058ee4175b6f9930ba2276acd660a1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 19:12:22 +0000
-Subject: [PATCH 055/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep:
- ultrawide camera
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: ultrawide
+ camera
 
 Add the IMX766 ultrawide on CCI0 bus 1 / CSIPHY2 (C-PHY) with its
 rails, and put all camera sensors in the TITAN_TOP power domain so
@@ -148,3 +148,6 @@ index cf7e402827a..c582e058539 100644
  	cam_mclk3_active: cam-mclk3-active-state {
  		pins = "gpio103";
  		function = "cam_mclk";
+-- 
+2.56.1
+

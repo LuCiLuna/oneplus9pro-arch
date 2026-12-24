@@ -1,8 +1,8 @@
-From 0a1fed1a3b22aa24c579bc07c791751a98dfdb23 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 22:13:05 -0600
-Subject: [PATCH 104/114] media: iris: survive VP9 header parse timeouts on
- gen1 firmware
+Subject: [PATCH] media: iris: survive VP9 header parse timeouts on gen1
+ firmware
 
 Firefox lost hardware decoding of 4K60 VP9 within seconds. The firmware
 was failing ordinary frames with HFI_ERR_SESSION_UNSUPPORTED_STREAM, which
@@ -36,7 +36,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  5 files changed, 64 insertions(+), 4 deletions(-)
 
 diff --git a/drivers/media/platform/qcom/iris/iris_hfi_common.c b/drivers/media/platform/qcom/iris/iris_hfi_common.c
-index 8769ec61f11..e178be935d6 100644
+index dad906d03fd..de0261340a9 100644
 --- a/drivers/media/platform/qcom/iris/iris_hfi_common.c
 +++ b/drivers/media/platform/qcom/iris/iris_hfi_common.c
 @@ -87,7 +87,11 @@ int iris_hfi_core_init(struct iris_core *core)
@@ -52,7 +52,7 @@ index 8769ec61f11..e178be935d6 100644
  }
  
  irqreturn_t iris_hfi_isr(int irq, void *data)
-@@ -167,6 +171,12 @@ int iris_hfi_pm_resume(struct iris_core *core)
+@@ -172,6 +176,12 @@ int iris_hfi_pm_resume(struct iris_core *core)
  	if (ret)
  		goto err_suspend_hw;
  
@@ -66,7 +66,7 @@ index 8769ec61f11..e178be935d6 100644
  
  err_suspend_hw:
 diff --git a/drivers/media/platform/qcom/iris/iris_hfi_common.h b/drivers/media/platform/qcom/iris/iris_hfi_common.h
-index a27447eb251..424bde1a3a9 100644
+index 16099f9a25b..5a246fdb491 100644
 --- a/drivers/media/platform/qcom/iris/iris_hfi_common.h
 +++ b/drivers/media/platform/qcom/iris/iris_hfi_common.h
 @@ -109,6 +109,7 @@ struct iris_hfi_sys_ops {
@@ -78,7 +78,7 @@ index a27447eb251..424bde1a3a9 100644
  
  	void (*sys_hfi_response_handler)(struct iris_core *core);
 diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
-index f6e9cbfccd0..7738ed9be2a 100644
+index 47e9147a9b6..51ba4399915 100644
 --- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
 +++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
 @@ -79,6 +79,33 @@ static int iris_hfi_gen1_sys_interframe_powercollapse(struct iris_core *core)
@@ -115,7 +115,7 @@ index f6e9cbfccd0..7738ed9be2a 100644
  static int iris_hfi_gen1_sys_pc_prep(struct iris_core *core)
  {
  	struct hfi_sys_pc_prep_pkt pkt;
-@@ -1150,6 +1177,7 @@ static const struct iris_hfi_sys_ops iris_hfi_gen1_sys_ops = {
+@@ -1180,6 +1207,7 @@ static const struct iris_hfi_sys_ops iris_hfi_gen1_sys_ops = {
  	.sys_init = iris_hfi_gen1_sys_init,
  	.sys_image_version = iris_hfi_gen1_sys_image_version,
  	.sys_interframe_powercollapse = iris_hfi_gen1_sys_interframe_powercollapse,
@@ -124,10 +124,10 @@ index f6e9cbfccd0..7738ed9be2a 100644
  
  	.sys_hfi_response_handler = iris_hfi_gen1_response_handler,
 diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_defines.h b/drivers/media/platform/qcom/iris/iris_hfi_gen1_defines.h
-index 275f3fea3d2..5e17d17533a 100644
+index 6981e6e84fd..3834115f8d8 100644
 --- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_defines.h
 +++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_defines.h
-@@ -80,6 +80,7 @@
+@@ -81,6 +81,7 @@
  #define HFI_BUFFER_INTERNAL_SCRATCH_1			0x7
  #define HFI_BUFFER_INTERNAL_SCRATCH_2			0x8
  
@@ -135,7 +135,7 @@ index 275f3fea3d2..5e17d17533a 100644
  #define HFI_PROPERTY_SYS_CODEC_POWER_PLANE_CTRL		0x5
  #define HFI_PROPERTY_SYS_IMAGE_VERSION			0x6
  
-@@ -327,6 +328,15 @@ struct hfi_enable {
+@@ -335,6 +336,15 @@ struct hfi_enable {
  	u32 enable;
  };
  
@@ -152,7 +152,7 @@ index 275f3fea3d2..5e17d17533a 100644
  	u32 profile;
  	u32 level;
 diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
-index bfd7495bf44..7eb1af43b7e 100644
+index ffa98139f0e..78ea1a7a070 100644
 --- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
 +++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
 @@ -364,8 +364,18 @@ static void iris_hfi_gen1_session_etb_done(struct iris_inst *inst, void *packet)
@@ -176,7 +176,7 @@ index bfd7495bf44..7eb1af43b7e 100644
  	}
  
  	if (!(buf->attr & BUF_ATTR_QUEUED))
-@@ -683,7 +693,8 @@ static void iris_hfi_gen1_flush_debug_queue(struct iris_core *core, u8 *packet)
+@@ -765,7 +775,8 @@ static void iris_hfi_gen1_flush_debug_queue(struct iris_core *core, u8 *packet)
  			struct hfi_msg_sys_debug_pkt *pkt =
  				(struct hfi_msg_sys_debug_pkt *)packet;
  
@@ -186,3 +186,6 @@ index bfd7495bf44..7eb1af43b7e 100644
  		}
  	}
  }
+-- 
+2.56.1
+

@@ -1,7 +1,7 @@
-From 892eb1557b14c3cb17ca910d6f13bbff31929710 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:09:14 +0000
-Subject: [PATCH 026/114] ASoC: codecs: add NXP TFA9874 amplifier driver
+Subject: [PATCH] ASoC: codecs: add NXP TFA9874 amplifier driver
 
 The TFA9874 has no on-chip DSP (speaker protection runs on the host DSP),
 so it only needs its registers programmed: the NXP "optimal settings" for
@@ -20,10 +20,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 sound/soc/codecs/tfa9874.c
 
 diff --git a/sound/soc/codecs/Kconfig b/sound/soc/codecs/Kconfig
-index 8e251e1d84b..58a41b1467d 100644
+index ba59dabeecc..4df382589b1 100644
 --- a/sound/soc/codecs/Kconfig
 +++ b/sound/soc/codecs/Kconfig
-@@ -2297,6 +2297,14 @@ config SND_SOC_TFA9879
+@@ -2325,6 +2325,14 @@ config SND_SOC_TFA9879
  	tristate "NXP Semiconductors TFA9879 amplifier"
  	depends on I2C
  
@@ -39,10 +39,10 @@ index 8e251e1d84b..58a41b1467d 100644
  	tristate "NXP/Goodix TFA989X (TFA1) amplifiers"
  	depends on I2C
 diff --git a/sound/soc/codecs/Makefile b/sound/soc/codecs/Makefile
-index 3d122ace75a..e655784ea36 100644
+index 3826f9e4fce..bb3f0d8b443 100644
 --- a/sound/soc/codecs/Makefile
 +++ b/sound/soc/codecs/Makefile
-@@ -332,6 +332,7 @@ snd-soc-tas2781-fmwlib-y := tas2781-fmwlib.o
+@@ -335,6 +335,7 @@ snd-soc-tas2781-fmwlib-y := tas2781-fmwlib.o
  snd-soc-tas2781-i2c-y := tas2781-i2c.o
  snd-soc-tas2783-sdw-y := tas2783-sdw.o
  snd-soc-tfa9879-y := tfa9879.o
@@ -50,7 +50,7 @@ index 3d122ace75a..e655784ea36 100644
  snd-soc-tfa989x-y := tfa989x.o
  snd-soc-tlv320adc3xxx-y := tlv320adc3xxx.o
  snd-soc-tlv320aic23-y := tlv320aic23.o
-@@ -776,6 +777,7 @@ obj-$(CONFIG_SND_SOC_TAS675X)	+= snd-soc-tas675x.o
+@@ -783,6 +784,7 @@ obj-$(CONFIG_SND_SOC_TAS675X)	+= snd-soc-tas675x.o
  obj-$(CONFIG_SND_SOC_TDA7419)	+= snd-soc-tda7419.o
  obj-$(CONFIG_SND_SOC_TAS2770) += snd-soc-tas2770.o
  obj-$(CONFIG_SND_SOC_TFA9879)	+= snd-soc-tfa9879.o
@@ -483,3 +483,6 @@ index 00000000000..baa6b060abe
 +
 +MODULE_DESCRIPTION("NXP TFA9874 amplifier driver");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

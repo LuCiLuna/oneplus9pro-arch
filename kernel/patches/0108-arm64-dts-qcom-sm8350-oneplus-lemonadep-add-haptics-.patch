@@ -1,8 +1,8 @@
-From f39d202e605b47a5592e4ae1ebd338002f3fd9c9 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 23:22:57 -0600
-Subject: [PATCH 108/114] arm64: dts: qcom: sm8350-oneplus-lemonadep: add
- haptics and rear flash
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus-lemonadep: add haptics and
+ rear flash
 
 The flash uses channels 1 and 2 together, as the stock camera does. Torch
 current is limited to 400 mA in total and flash to 2 A, below the vendor limits.
@@ -57,3 +57,6 @@ index 593a0457255..59125ccfaa8 100644
  /* pm8008i L1 only feeds the telephoto sensor core (DVDD, 1.2 V) */
  &vreg_l1i {
  	regulator-min-microvolt = <1200000>;
+-- 
+2.56.1
+

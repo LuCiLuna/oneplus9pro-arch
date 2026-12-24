@@ -1,8 +1,8 @@
-From 9a12e8c06c41fe1f93c7d2b12428b4898dfb45b5 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 11:06:19 +0000
-Subject: [PATCH 038/114] media/arm64: qcom: camss: add SM8350 and wire the
- front camera
+Subject: [PATCH] media/arm64: qcom: camss: add SM8350 and wire the front
+ camera
 
 SM8350 (Titan 580) CAMSS has the SM8250 register bases and IRQs except
 CSIPHY4, and CSID/VFE 580 use the 480 layouts, so it reuses the SM8250
@@ -62,10 +62,10 @@ index b92726b7949..0439531d152 100644
  		};
  	};
 diff --git a/arch/arm64/boot/dts/qcom/sm8350.dtsi b/arch/arm64/boot/dts/qcom/sm8350.dtsi
-index bbf7494ad6d..8b2490b6c98 100644
+index f22d44f56ba..c02351b1d95 100644
 --- a/arch/arm64/boot/dts/qcom/sm8350.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sm8350.dtsi
-@@ -3070,6 +3070,181 @@ cci1_i2c1: i2c-bus@1 {
+@@ -3068,6 +3068,181 @@ cci1_i2c1: i2c-bus@1 {
  			};
  		};
  
@@ -247,7 +247,7 @@ index bbf7494ad6d..8b2490b6c98 100644
  		camcc: clock-controller@ad00000 {
  			compatible = "qcom,sm8350-camcc";
  			reg = <0 0x0ad00000 0 0x10000>;
-@@ -3077,8 +3252,10 @@ camcc: clock-controller@ad00000 {
+@@ -3075,8 +3250,10 @@ camcc: clock-controller@ad00000 {
  				 <&rpmhcc RPMH_CXO_CLK_A>,
  				 <&sleep_clk>;
  			clock-names = "bi_tcxo", "bi_tcxo_ao", "sleep_clk";
@@ -261,10 +261,10 @@ index bbf7494ad6d..8b2490b6c98 100644
  			#reset-cells = <1>;
  			#power-domain-cells = <1>;
 diff --git a/drivers/media/platform/qcom/camss/camss.c b/drivers/media/platform/qcom/camss/camss.c
-index 2123f6388e3..235270fdc80 100644
+index f8e5cf9f3ff..d83eb89429f 100644
 --- a/drivers/media/platform/qcom/camss/camss.c
 +++ b/drivers/media/platform/qcom/camss/camss.c
-@@ -5755,6 +5755,8 @@ static const struct of_device_id camss_dt_match[] = {
+@@ -5821,6 +5821,8 @@ static const struct of_device_id camss_dt_match[] = {
  	{ .compatible = "qcom,sm6150-camss", .data = &sm6150_resources },
  	{ .compatible = "qcom,sm6350-camss", .data = &sm6350_resources },
  	{ .compatible = "qcom,sm8250-camss", .data = &sm8250_resources },
@@ -273,3 +273,6 @@ index 2123f6388e3..235270fdc80 100644
  	{ .compatible = "qcom,sm8550-camss", .data = &sm8550_resources },
  	{ .compatible = "qcom,sm8650-camss", .data = &sm8650_resources },
  	{ .compatible = "qcom,x1e80100-camss", .data = &x1e80100_resources },
+-- 
+2.56.1
+

@@ -1,8 +1,8 @@
-From 486723e556aed64bfde42be9f2d2f04cb22256c6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:49:09 +0000
-Subject: [PATCH 033/114] HACK: mfd: qcom-pm8008: allow boards without an
- interrupt line
+Subject: [PATCH] HACK: mfd: qcom-pm8008: allow boards without an interrupt
+ line
 
 The OnePlus 9 Pro camera PM8008s have no interrupt wired to the SoC. Register
 only the regulators in that case.
@@ -33,3 +33,6 @@ index 60204cc9a2d..b60709e578b 100644
  	name = devm_kasprintf(dev, GFP_KERNEL, "%pOF-internal", dev->of_node);
  	if (!name)
  		return -ENOMEM;
+-- 
+2.56.1
+

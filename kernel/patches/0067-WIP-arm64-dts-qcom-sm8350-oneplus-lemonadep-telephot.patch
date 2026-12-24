@@ -1,8 +1,8 @@
-From 789c56c56d793c995c0b1e2568c5150398869efb Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 01:11:32 +0000
-Subject: [PATCH 067/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep:
- telephoto focus motor
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: telephoto
+ focus motor
 
 AK7377 at 0x0f on CCI1 bus 0, VAF from pm8008i L4.
 
@@ -39,3 +39,6 @@ index e5a5d1ff472..3109f138574 100644
  	/* Telephoto module calibration */
  	eeprom@50 {
  		compatible = "atmel,24c128";
+-- 
+2.56.1
+

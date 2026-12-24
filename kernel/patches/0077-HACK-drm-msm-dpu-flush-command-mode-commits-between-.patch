@@ -1,7 +1,7 @@
-From efe2047ea6f8e5123f3446fa01e2df95245081ce Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 03:55:13 +0000
-Subject: [PATCH 077/114] HACK: drm/msm/dpu: flush command mode commits between
+Subject: [PATCH] HACK: drm/msm/dpu: flush command mode commits between
  autorefreshes
 
 At 120 Hz a refresh takes ~6.2 of the 8.3 ms frame, and a commit's flush
@@ -28,7 +28,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  5 files changed, 61 insertions(+), 7 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-index 60c033fb8e4..0c7cc365fbb 100644
+index 0b06f437be5..6e79dc117f7 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 @@ -40,6 +40,11 @@ bool dpu_cmd_autorefresh = true;
@@ -175,3 +175,6 @@ index 86c54a9d476..4c5530a6349 100644
  
  	void (*program_intf_cmd_cfg)(struct dpu_hw_intf *intf,
  				     struct dpu_hw_intf_cmd_mode_cfg *cmd_mode_cfg);
+-- 
+2.56.1
+

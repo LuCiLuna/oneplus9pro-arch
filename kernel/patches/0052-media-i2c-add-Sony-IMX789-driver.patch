@@ -1,7 +1,7 @@
-From 281de003fdd8cd3d340c889c554b563b13bbc0ac Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 18:53:04 +0000
-Subject: [PATCH 052/114] media: i2c: add Sony IMX789 driver
+Subject: [PATCH] media: i2c: add Sony IMX789 driver
 
 Sony IMX789 is a 48 MP sensor with a MIPI C-PHY (3 trio) interface,
 used as the main camera of the OnePlus 9 Pro. The init and mode
@@ -16,17 +16,17 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  drivers/media/i2c/Kconfig  |   11 +
  drivers/media/i2c/Makefile |    1 +
- drivers/media/i2c/imx789.c | 1338 ++++++++++++++++++++++++++++++++++++
- 3 files changed, 1350 insertions(+)
+ drivers/media/i2c/imx789.c | 1340 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 1352 insertions(+)
  create mode 100644 drivers/media/i2c/imx789.c
 
 diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
-index 5c52007f9cb..d851dfd3616 100644
+index 11c30252540..a9e0d0d6292 100644
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -299,6 +299,17 @@ config VIDEO_IMX471
- 	  To compile this driver as a module, choose M here: the
- 	  module will be called imx471.
+@@ -321,6 +321,17 @@ config VIDEO_IMX576
+           To compile this driver as a module, choose M here: the
+           module will be called imx576.
  
 +config VIDEO_IMX789
 +	tristate "Sony IMX789 sensor support"
@@ -43,23 +43,23 @@ index 5c52007f9cb..d851dfd3616 100644
  	tristate "Sony IMX678 sensor support"
  	depends on GPIOLIB
 diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
-index d04bd572455..e00debccb9d 100644
+index 59e31af457c..3edf9617947 100644
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -63,6 +63,7 @@ obj-$(CONFIG_VIDEO_IMX412) += imx412.o
- obj-$(CONFIG_VIDEO_IMX415) += imx415.o
- obj-$(CONFIG_VIDEO_IMX678) += imx678.o
+@@ -65,6 +65,7 @@ obj-$(CONFIG_VIDEO_IMX415) += imx415.o
  obj-$(CONFIG_VIDEO_IMX471) += imx471.o
+ obj-$(CONFIG_VIDEO_IMX576) += imx576.o
+ obj-$(CONFIG_VIDEO_IMX678) += imx678.o
 +obj-$(CONFIG_VIDEO_IMX789) += imx789.o
  obj-$(CONFIG_VIDEO_IR_I2C) += ir-kbd-i2c.o
  obj-$(CONFIG_VIDEO_ISL7998X) += isl7998x.o
- obj-$(CONFIG_VIDEO_KS0127) += ks0127.o
+ obj-$(CONFIG_VIDEO_IT6625) += it6625.o
 diff --git a/drivers/media/i2c/imx789.c b/drivers/media/i2c/imx789.c
 new file mode 100644
-index 00000000000..6d5e63309b0
+index 00000000000..f7864aef8c5
 --- /dev/null
 +++ b/drivers/media/i2c/imx789.c
-@@ -0,0 +1,1338 @@
+@@ -0,0 +1,1340 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Sony IMX789 image sensor driver
@@ -942,6 +942,7 @@ index 00000000000..6d5e63309b0
 +}
 +
 +static int imx789_set_pad_format(struct v4l2_subdev *sd,
++				 const struct v4l2_subdev_client_info *ci,
 +				 struct v4l2_subdev_state *state,
 +				 struct v4l2_subdev_format *fmt)
 +{
@@ -979,6 +980,7 @@ index 00000000000..6d5e63309b0
 +}
 +
 +static int imx789_get_selection(struct v4l2_subdev *sd,
++				const struct v4l2_subdev_client_info *ci,
 +				struct v4l2_subdev_state *state,
 +				struct v4l2_subdev_selection *sel)
 +{
@@ -1010,7 +1012,7 @@ index 00000000000..6d5e63309b0
 +		},
 +	};
 +
-+	return imx789_set_pad_format(sd, state, &fmt);
++	return imx789_set_pad_format(sd, NULL, state, &fmt);
 +}
 +
 +static int imx789_enable_streams(struct v4l2_subdev *sd,
@@ -1398,3 +1400,6 @@ index 00000000000..6d5e63309b0
 +
 +MODULE_DESCRIPTION("Sony IMX789 image sensor driver");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

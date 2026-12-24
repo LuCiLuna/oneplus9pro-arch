@@ -1,7 +1,7 @@
-From a177680a78ed05fd514c568cf33732aa7030120f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nia Espera <nespera@igalia.com>
 Date: Wed, 18 Oct 2023 16:15:54 +0200
-Subject: [PATCH 002/114] arm64: dts: qcom: sm8350-lemonade(p): New devices
+Subject: [PATCH] arm64: dts: qcom: sm8350-lemonade(p): New devices
 
 Device tree files for OnePlus 9 and 9 Pro. Details of supported features
 mentioned in the cover letter for this patch series, but for
@@ -36,10 +36,10 @@ Signed-off-by: Nia Espera <nespera@igalia.com>
  create mode 100644 arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
 
 diff --git a/arch/arm64/boot/dts/qcom/Makefile b/arch/arm64/boot/dts/qcom/Makefile
-index 1c86e7e98f5..e491120fba6 100644
+index 88230c4e00e..5b282f8a730 100644
 --- a/arch/arm64/boot/dts/qcom/Makefile
 +++ b/arch/arm64/boot/dts/qcom/Makefile
-@@ -374,6 +374,8 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sm8250-xiaomi-pipa.dtb
+@@ -420,6 +420,8 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sm8250-xiaomi-pipa.dtb
  dtb-$(CONFIG_ARCH_QCOM)	+= sm8350-hdk.dtb
  dtb-$(CONFIG_ARCH_QCOM)	+= sm8350-microsoft-surface-duo2.dtb
  dtb-$(CONFIG_ARCH_QCOM)	+= sm8350-mtp.dtb
@@ -1228,3 +1228,6 @@ index 00000000000..713dc08e696
 +	pinctrl-0 = <&rf_cable_ant0_active>;
 +	pinctrl-names = "default";
 +};
+-- 
+2.56.1
+

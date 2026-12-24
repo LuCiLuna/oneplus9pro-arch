@@ -1,7 +1,7 @@
-From 5a824d8aa113cbd8ba005ba882b4674a33c6cd7a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:37:50 +0000
-Subject: [PATCH 030/114] arm64: dts: qcom: sm8350: add LPASS codec macros and
+Subject: [PATCH] arm64: dts: qcom: sm8350: add LPASS codec macros and
  SoundWire masters
 
 RX/TX/VA macros (ADSP-clocked as on SM8250), RX and TX SoundWire v1.6
@@ -13,7 +13,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 157 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8350.dtsi b/arch/arm64/boot/dts/qcom/sm8350.dtsi
-index 701c3c6bd2a..05aace87858 100644
+index 5eb110e6e5c..b8c754fb946 100644
 --- a/arch/arm64/boot/dts/qcom/sm8350.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sm8350.dtsi
 @@ -9,6 +9,7 @@
@@ -24,7 +24,7 @@ index 701c3c6bd2a..05aace87858 100644
  #include <dt-bindings/clock/qcom,rpmh.h>
  #include <dt-bindings/clock/qcom,sm8350-videocc.h>
  #include <dt-bindings/dma/qcom-gpi.h>
-@@ -2024,6 +2025,126 @@ compute-cb@5 {
+@@ -2022,6 +2023,126 @@ compute-cb@5 {
  			};
  		};
  
@@ -151,7 +151,7 @@ index 701c3c6bd2a..05aace87858 100644
  		lpass_tlmm: pinctrl@33c0000 {
  			compatible = "qcom,sm8350-lpass-lpi-pinctrl";
  			reg = <0 0x033c0000 0 0x20000>,
-@@ -2036,6 +2157,42 @@ lpass_tlmm: pinctrl@33c0000 {
+@@ -2034,6 +2155,42 @@ lpass_tlmm: pinctrl@33c0000 {
  			gpio-controller;
  			#gpio-cells = <2>;
  			gpio-ranges = <&lpass_tlmm 0 0 15>;
@@ -194,3 +194,6 @@ index 701c3c6bd2a..05aace87858 100644
  		};
  
  		gpu: gpu@3d00000 {
+-- 
+2.56.1
+

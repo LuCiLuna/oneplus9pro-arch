@@ -1,8 +1,7 @@
-From f3acfb73e9918cf78423b3b03a7142c9c75ce95a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 02:31:36 +0000
-Subject: [PATCH 072/114] WIP: wifi: ath11k: run QCA6490 v1 as WCN6855, data
- path works
+Subject: [PATCH] WIP: wifi: ath11k: run QCA6490 v1 as WCN6855, data path works
 
 With the firmware RAM and regulatory problems out of the way the v1
 part runs with the full WCN6855 parameters (op9_profile=0): its RX
@@ -19,10 +18,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/net/wireless/ath/ath11k/core.c b/drivers/net/wireless/ath/ath11k/core.c
-index 41860904b82..be9fe5c2ad7 100644
+index d8b1b784b1e..264dde3c32b 100644
 --- a/drivers/net/wireless/ath/ath11k/core.c
 +++ b/drivers/net/wireless/ath/ath11k/core.c
-@@ -2631,12 +2631,13 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
+@@ -2626,12 +2626,13 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
  	 * (UMAC rings and copy engines; checked against the vendor fw-api
  	 * qca6490/v1 headers), with the rest of QCA6390's parameters.
  	 */
@@ -38,3 +37,6 @@ index 41860904b82..be9fe5c2ad7 100644
  	}
  
  	ath11k_info(ab, "%s\n", ab->hw_params.name);
+-- 
+2.56.1
+

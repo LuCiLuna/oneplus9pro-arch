@@ -1,8 +1,8 @@
-From fc61187227147b768445225757f5cf5d0edc07d6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 06:17:28 +0000
-Subject: [PATCH 083/114] HACK: phy: qcom: snps-femto-v2: reclaim DP/DM in host
- mode too
+Subject: [PATCH] HACK: phy: qcom: snps-femto-v2: reclaim DP/DM in host mode
+ too
 
 With OTG on the OnePlus 9 Pro, the charger firmware sees VBUS from the
 external boost, runs charger detection a few seconds later and leaves the
@@ -16,7 +16,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 59 insertions(+), 16 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c b/drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c
-index ee67e0245d4..e047bcf76e3 100644
+index adbb608e568..183edd1c958 100644
 --- a/drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c
 +++ b/drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c
 @@ -5,6 +5,7 @@
@@ -129,3 +129,6 @@ index ee67e0245d4..e047bcf76e3 100644
  	/*
  	 * Enable runtime PM before creating the PHY, phy_create() only enables
  	 * it on the PHY device if already enabled on the parent. Hold a usage
+-- 
+2.56.1
+

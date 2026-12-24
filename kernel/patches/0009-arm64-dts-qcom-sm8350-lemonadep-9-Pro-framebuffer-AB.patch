@@ -1,8 +1,8 @@
-From 984e7f249c61e112837e15926773575ff3aeafe9 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 07:21:33 +0000
-Subject: [PATCH 009/114] arm64: dts: qcom: sm8350-lemonadep: 9 Pro
- framebuffer, ABL ids, bring-up USB peripheral
+Subject: [PATCH] arm64: dts: qcom: sm8350-lemonadep: 9 Pro framebuffer, ABL
+ ids, bring-up USB peripheral
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -50,3 +50,6 @@ index 244611cbb69..87d94653c61 100644
 +&usb_1_dwc3 {
 +	dr_mode = "peripheral";
 +};
+-- 
+2.56.1
+

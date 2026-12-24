@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 05:46:43 -0600
+Subject: [PATCH] HACK: arm64: boot the OnePlus 9 Pro built-in DTB from UEFI
+ too
+
+The EFI stub removes /memory and describes the RAM with the UEFI memory
+map, through properties in /chosen. Carry those over to the built-in DTB,
+so that the same Image boots from systemd-boot as well as from ABL.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arch/arm64/kernel/setup.c | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/arch/arm64/kernel/setup.c b/arch/arm64/kernel/setup.c
+index 8379fa855da..1c69d8aa150 100644
+--- a/arch/arm64/kernel/setup.c
++++ b/arch/arm64/kernel/setup.c
+@@ -181,6 +181,11 @@ static const char * const op9_chosen_props[] = {
+ 	"bootargs", "linux,initrd-start", "linux,initrd-end", "kaslr-seed", "rng-seed",
+ };
+ 
++static const char * const op9_efi_props[] = {
++	"linux,uefi-system-table", "linux,uefi-mmap-start", "linux,uefi-mmap-size",
++	"linux,uefi-mmap-desc-size", "linux,uefi-mmap-desc-ver",
++};
++
+ /* At least one bank of non-zero size, with two address and two size cells */
+ static bool __init op9_fdt_has_ram(const void *fdt, int node)
+ {
+@@ -216,6 +221,20 @@ static void * __init op9_builtin_fdt(const void *boot)
+ 		}
+ 	}
+ 
++	/*
++	 * Booted through UEFI (EFI stub): the stub removed /memory and passes
++	 * the RAM layout as the UEFI memory map in /chosen. Carry those
++	 * properties over; efi_init() builds memblock from the map.
++	 */
++	if (bc >= 0 && oc >= 0 && fdt_getprop(boot, bc, "linux,uefi-system-table", NULL)) {
++		for (i = 0; i < ARRAY_SIZE(op9_efi_props); i++) {
++			p = fdt_getprop(boot, bc, op9_efi_props[i], &len);
++			if (p)
++				fdt_setprop(op9_fdt, oc, op9_efi_props[i], p, len);
++		}
++		return op9_fdt;
++	}
++
+ 	/*
+ 	 * The RAM banks come from the bootloader: the built-in DTB has none of
+ 	 * its own, so that an unexpected unit cannot run on another model's
+-- 
+2.56.1
+

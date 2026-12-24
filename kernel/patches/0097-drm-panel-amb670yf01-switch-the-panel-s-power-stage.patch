@@ -1,7 +1,7 @@
-From b3c9920de13f7d8f282663f2483fc62e53b5fa58 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 09:39:21 -0600
-Subject: [PATCH 097/114] drm/panel: amb670yf01: switch the panel's power stage
+Subject: [PATCH] drm/panel: amb670yf01: switch the panel's power stage
 
 Stock names GPIO 25 qcom,platform-panel-vout-gpio for this panel. Nothing
 in mainline claimed it, so it stayed as the bootloader left it: high, with
@@ -77,3 +77,6 @@ index 1c513e882d4..8b38cdf3fae 100644
  	ctx->dsi = dsi;
  	mipi_dsi_set_drvdata(dsi, ctx);
  
+-- 
+2.56.1
+

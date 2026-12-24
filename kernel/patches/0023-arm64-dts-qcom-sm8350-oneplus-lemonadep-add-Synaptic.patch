@@ -1,8 +1,8 @@
-From 3c383eae1945907c2fd5423da48235d5803fadfb Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 18:03:00 +0000
-Subject: [PATCH 023/114] arm64: dts: qcom: sm8350-oneplus-lemonadep: add
- Synaptics S3908 touchscreen
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus-lemonadep: add Synaptics
+ S3908 touchscreen
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -38,3 +38,6 @@ index ffa0291f941..1c333b9037e 100644
  &mdss {
  	status = "okay";
  };
+-- 
+2.56.1
+

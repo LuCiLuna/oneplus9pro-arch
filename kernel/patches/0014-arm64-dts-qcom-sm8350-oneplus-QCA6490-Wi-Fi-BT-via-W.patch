@@ -1,8 +1,8 @@
-From 87fe489e5ab5b196a11901b68683f2efc9ea88f3 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 13:03:40 +0000
-Subject: [PATCH 014/114] arm64: dts: qcom: sm8350-oneplus: QCA6490 Wi-Fi/BT
- via WCN6855 power sequencer
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus: QCA6490 Wi-Fi/BT via
+ WCN6855 power sequencer
 
 Replace the out-of-tree qca6490_pd hack with the upstream qcom,wcn6855-pmu
 power sequencer (rails per the downstream cnss-qca6490 node: aon/dig
@@ -283,7 +283,7 @@ index 0bb5667b85f..eec194e83e4 100644
  	tp_enable_2v8: tp-2v8-enable-state {
  		pins = "gpio31", "gpio197";
 diff --git a/drivers/pci/pwrctrl/Kconfig b/drivers/pci/pwrctrl/Kconfig
-index 9eec767cda8..893260bc6da 100644
+index a2fc2a35970..ab3d431a912 100644
 --- a/drivers/pci/pwrctrl/Kconfig
 +++ b/drivers/pci/pwrctrl/Kconfig
 @@ -7,7 +7,7 @@ config PCI_PWRCTRL
@@ -295,3 +295,6 @@ index 9eec767cda8..893260bc6da 100644
  	select POWER_SEQUENCING
  	select PCI_PWRCTRL
  
+-- 
+2.56.1
+

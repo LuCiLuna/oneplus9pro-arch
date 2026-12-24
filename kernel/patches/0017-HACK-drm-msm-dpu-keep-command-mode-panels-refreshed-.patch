@@ -1,8 +1,8 @@
-From c8e1d2855d58dcc385ca3e5a78518cb500b7bd36 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 17:37:17 +0000
-Subject: [PATCH 017/114] HACK: drm/msm/dpu: keep command mode panels refreshed
- with autorefresh
+Subject: [PATCH] HACK: drm/msm/dpu: keep command mode panels refreshed with
+ autorefresh
 
 The OnePlus 9 Pro Samsung LTPO panel visibly changes luminance whenever
 it switches between self-refresh and a host frame write, so sparse
@@ -27,7 +27,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  5 files changed, 49 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-index 1f20695f81e..60c033fb8e4 100644
+index 0a6be69a3e8..0b06f437be5 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 @@ -36,6 +36,10 @@
@@ -166,3 +166,6 @@ index badd26305fc..86c54a9d476 100644
  
  	void (*program_intf_cmd_cfg)(struct dpu_hw_intf *intf,
  				     struct dpu_hw_intf_cmd_mode_cfg *cmd_mode_cfg);
+-- 
+2.56.1
+

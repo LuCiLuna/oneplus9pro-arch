@@ -1,7 +1,7 @@
-From baf7ad1e6eab33a9e760447e8d8c11dd2769c4b7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 18:39:37 +0000
-Subject: [PATCH 050/114] media: qcom: camss: csiphy-3ph: add SM8350 C-PHY lane
+Subject: [PATCH] media: qcom: camss: csiphy-3ph: add SM8350 C-PHY lane
  settings
 
 SM8350 has CSIPHY v1.2.3. Take its 3-phase init from the downstream
@@ -14,7 +14,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 104 insertions(+)
 
 diff --git a/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c b/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
-index 25a3554ef20..7f9e67ec2d5 100644
+index 3832acc1aca..1a808509dd6 100644
 --- a/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
 +++ b/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
 @@ -15,6 +15,7 @@
@@ -142,3 +142,6 @@ index 25a3554ef20..7f9e67ec2d5 100644
  		} else if (c->phy_cfg == V4L2_MBUS_CSI2_CPHY) {
  			regs->lane_regs = NULL;
  			regs->lane_array_size = 0;
+-- 
+2.56.1
+

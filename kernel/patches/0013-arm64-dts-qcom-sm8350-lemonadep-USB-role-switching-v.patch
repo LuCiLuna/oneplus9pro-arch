@@ -1,8 +1,8 @@
-From d1770a9422e2ea331a8b5ef9257ce5d14a128b23 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 10:17:51 +0000
-Subject: [PATCH 013/114] arm64: dts: qcom: sm8350-lemonadep: USB role
- switching via pmic_glink UCSI
+Subject: [PATCH] arm64: dts: qcom: sm8350-lemonadep: USB role switching via
+ pmic_glink UCSI
 
 Drop the bring-up peripheral pin: dwc3 is an OTG role switch driven by the
 Type-C port (pmic_glink UCSI on the ADSP), defaulting to peripheral so the
@@ -35,3 +35,6 @@ index e298368c33b..0bb5667b85f 100644
  };
  
  /*
+-- 
+2.56.1
+

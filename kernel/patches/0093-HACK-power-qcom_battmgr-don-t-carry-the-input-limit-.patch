@@ -1,8 +1,8 @@
-From 53bd9db0d579df13245ac324a66671ca6202c54f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 04:52:06 -0600
-Subject: [PATCH 093/114] HACK: power: qcom_battmgr: don't carry the input
- limit between chargers
+Subject: [PATCH] HACK: power: qcom_battmgr: don't carry the input limit
+ between chargers
 
 The firmware keeps USB_INPUT_CURR_LIMIT across a detach, so what follows a
 PD charger at 2 A was allowed 2 A too, whether a USB port or a Type-C
@@ -15,11 +15,11 @@ them like a DCP as the vendor driver does.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- drivers/power/supply/qcom_battmgr.c | 23 +++++++++++++++++++++--
- 1 file changed, 21 insertions(+), 2 deletions(-)
+ drivers/power/supply/qcom_battmgr.c | 21 +++++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index dee91231b6e..2f1bde1b283 100644
+index e7c857b1e62..b46798b157e 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
 @@ -58,6 +58,7 @@ enum qcom_battmgr_variant {
@@ -30,12 +30,8 @@ index dee91231b6e..2f1bde1b283 100644
  
  #define BATTMGR_BAT_INFO		0x9
  
-@@ -1604,8 +1605,13 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
- 			battmgr->usb.current_limit = le32_to_cpu(resp->intval.value);
+@@ -1629,6 +1630,9 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  			break;
- 		case USB_TYPE:
-+			battmgr->usb.usb_type = le32_to_cpu(resp->intval.value);
-+			break;
  		case USB_ADAP_TYPE:
  			battmgr->usb.usb_type = le32_to_cpu(resp->intval.value);
 +			/* this firmware's enum predates the kernel's SPR AVS types */
@@ -44,7 +40,7 @@ index dee91231b6e..2f1bde1b283 100644
  			break;
  		default:
  			dev_warn(battmgr->dev, "unknown property %#x\n", property);
-@@ -1772,6 +1778,7 @@ static const struct {
+@@ -1795,6 +1799,7 @@ static const struct {
  #define CHG_FCC_5V		1100000
  #define CHG_ICL_9V		2000000
  #define CHG_ICL_CDP		1500000
@@ -52,7 +48,7 @@ index dee91231b6e..2f1bde1b283 100644
  #define CHG_VBUS_MIN		4400000
  #define CHG_VBUS_HV		8000000
  #define CHG_ITERM		150000
-@@ -1928,10 +1935,18 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
+@@ -1951,10 +1956,18 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
  		if (ret)
  			goto out;
  		icl = cmax ? min(cmax, CHG_ICL_9V) : CHG_ICL_9V;
@@ -72,7 +68,7 @@ index dee91231b6e..2f1bde1b283 100644
  	}
  
  	if (icl && icl != battmgr->chg.icl) {
-@@ -2006,8 +2021,12 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
+@@ -2029,8 +2042,12 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
  	return;
  
  reset:
@@ -86,3 +82,6 @@ index dee91231b6e..2f1bde1b283 100644
  	memset(&battmgr->chg, 0, sizeof(battmgr->chg));
  	mutex_unlock(&battmgr->lock);
  	/* could already be a new attach, whose notifications raced with this */
+-- 
+2.56.1
+

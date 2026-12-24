@@ -1,8 +1,7 @@
-From a24fb56d80e89f129ce8bd8ee47862bbcd9aa8d2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nia Espera <nespera@igalia.com>
 Date: Sun, 12 Nov 2023 16:34:48 +0100
-Subject: [PATCH 004/114] misc: qca6xxx: Add support for QCA6xxx powerup
- sequence
+Subject: [PATCH] misc: qca6xxx: Add support for QCA6xxx powerup sequence
 
 ---
  drivers/mfd/Kconfig        |  12 ++
@@ -12,10 +11,10 @@ Subject: [PATCH 004/114] misc: qca6xxx: Add support for QCA6xxx powerup
  create mode 100644 drivers/mfd/qcom-qca6xxx.c
 
 diff --git a/drivers/mfd/Kconfig b/drivers/mfd/Kconfig
-index e4fd4572472..4dc6774b618 100644
+index 87ed55c155f..3e994189eb1 100644
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -1261,6 +1261,18 @@ config MFD_PM8XXX
+@@ -1277,6 +1277,18 @@ config MFD_PM8XXX
  	  Say M here if you want to include support for PM8xxx chips as a
  	  module. This will build a module called "pm8xxx-core".
  
@@ -35,10 +34,10 @@ index e4fd4572472..4dc6774b618 100644
  	tristate "Qualcomm Resource Power Manager (RPM)"
  	depends on ARCH_QCOM && OF
 diff --git a/drivers/mfd/Makefile b/drivers/mfd/Makefile
-index 72d3944b0ad..83ff05499d9 100644
+index f8101d2a9ce..e580d555de7 100644
 --- a/drivers/mfd/Makefile
 +++ b/drivers/mfd/Makefile
-@@ -213,6 +213,7 @@ obj-$(CONFIG_MFD_SI476X_CORE)	+= si476x-core.o
+@@ -214,6 +214,7 @@ obj-$(CONFIG_MFD_SI476X_CORE)	+= si476x-core.o
  obj-$(CONFIG_MFD_CS5535)	+= cs5535-mfd.o
  obj-$(CONFIG_MFD_OMAP_USB_HOST)	+= omap-usb-host.o omap-usb-tll.o
  obj-$(CONFIG_MFD_PM8XXX) 	+= qcom-pm8xxx.o ssbi.o
@@ -300,3 +299,6 @@ index 00000000000..40978606323
 +MODULE_DESCRIPTION("Power control for Qualcomm QCA6xxx BT/WiFi chip");
 +MODULE_LICENSE("GPL v2");
 \ No newline at end of file
+-- 
+2.56.1
+

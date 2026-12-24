@@ -1,7 +1,7 @@
-From ab3b012dfc8a839bb56bf3b58f72ab99762ee211 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 18:03:00 +0000
-Subject: [PATCH 021/114] pinctrl: qcom: sm8350: claim eGPIO pins for TLMM
+Subject: [PATCH] pinctrl: qcom: sm8350: claim eGPIO pins for TLMM
 
 Like sc7280, sm8350 has eGPIO-capable pins (bit 11 of the config
 register) that can be owned by an island subsystem until bit 12 hands
@@ -43,3 +43,6 @@ index 8bd278c9717..8d688577e8f 100644
  	.wakeirq_map = sm8350_pdc_map,
  	.nwakeirq_map = ARRAY_SIZE(sm8350_pdc_map),
  };
+-- 
+2.56.1
+

@@ -1,8 +1,8 @@
-From c32b820cca6922a1959e738df8206b75f5c7fdbf Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 08:42:41 +0000
-Subject: [PATCH 087/114] WIP: drm/msm/dsi: phy: 7nm: adopt a PLL left running
- by the bootloader
+Subject: [PATCH] WIP: drm/msm/dsi: phy: 7nm: adopt a PLL left running by the
+ bootloader
 
 Restarting the PLL and resetting the PHY digital block under a running
 command mode panel corrupts the link. If the PLL is already on and
@@ -14,7 +14,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 14 insertions(+)
 
 diff --git a/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c b/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
-index 5d805a797ab..a66e172da22 100644
+index ce86dbf6188..913460cb2f9 100644
 --- a/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
 +++ b/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
 @@ -491,11 +491,25 @@ static void dsi_pll_phy_dig_reset(struct dsi_pll_7nm *pll)
@@ -43,3 +43,6 @@ index 5d805a797ab..a66e172da22 100644
  	dsi_pll_enable_pll_bias(pll_7nm);
  	if (pll_7nm->slave)
  		dsi_pll_enable_pll_bias(pll_7nm->slave);
+-- 
+2.56.1
+

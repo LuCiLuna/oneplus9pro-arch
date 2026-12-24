@@ -1,8 +1,7 @@
-From 52f87f8c7a9618ae0e4a9f7d066fa741aafbe4ac Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 13:03:40 +0000
-Subject: [PATCH 015/114] WIP: wifi: ath11k: bring-up of QCA6490 v1 (HSP 1.1)
- silicon
+Subject: [PATCH] WIP: wifi: ath11k: bring-up of QCA6490 v1 (HSP 1.1) silicon
 
 Accept SoC version 1.0x10, run it with QCA6390 UMAC registers plus WCN6855
 copy-engine addresses, skip regdb download and nm_modem/mem_cfg_mode host
@@ -19,10 +18,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  4 files changed, 55 insertions(+), 6 deletions(-)
 
 diff --git a/drivers/net/wireless/ath/ath11k/core.c b/drivers/net/wireless/ath/ath11k/core.c
-index 8039124e783..874767ace15 100644
+index 766ae27306f..63aa48bd93f 100644
 --- a/drivers/net/wireless/ath/ath11k/core.c
 +++ b/drivers/net/wireless/ath/ath11k/core.c
-@@ -2538,6 +2538,9 @@ static void ath11k_core_reset(struct work_struct *work)
+@@ -2536,6 +2536,9 @@ static void ath11k_core_reset(struct work_struct *work)
  
  	if (!(test_bit(ATH11K_FLAG_REGISTERED, &ab->dev_flags))) {
  		ath11k_warn(ab, "ignore reset dev flags 0x%lx\n", ab->dev_flags);
@@ -32,7 +31,7 @@ index 8039124e783..874767ace15 100644
  		return;
  	}
  
-@@ -2623,6 +2626,23 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
+@@ -2618,6 +2621,23 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
  
  	ab->hw_params = *hw_params;
  
@@ -172,3 +171,6 @@ index 7dc07339b95..1b95c53bdd6 100644
  		ath11k_qmi_load_bdf_qmi(ab, true);
  
  	ret = ath11k_qmi_load_bdf_qmi(ab, false);
+-- 
+2.56.1
+

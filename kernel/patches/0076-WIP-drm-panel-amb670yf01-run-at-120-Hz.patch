@@ -1,7 +1,7 @@
-From a501041422bb24a862c4281458fe62536b38f5d9 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 03:33:23 +0000
-Subject: [PATCH 076/114] WIP: drm/panel: amb670yf01: run at 120 Hz
+Subject: [PATCH] WIP: drm/panel: amb670yf01: run at 120 Hz
 
 Add the vendor fhd_sdc_120 timing and make it the default. It differs
 from fhd_sdc_60 in four on-command bytes (b9 at 0x3a and 0x38, 60, bd at
@@ -99,3 +99,6 @@ index 3f43eb2cfe8..f293c1ea673 100644
  }
  
  static const struct drm_panel_funcs amb670yf01_panel_funcs = {
+-- 
+2.56.1
+

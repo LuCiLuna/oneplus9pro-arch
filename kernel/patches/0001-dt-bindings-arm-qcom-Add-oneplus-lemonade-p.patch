@@ -1,7 +1,7 @@
-From 7688da8cedcb4c0494d2f7c26c8dd402e99f023e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nia Espera <nespera@igalia.com>
 Date: Wed, 18 Oct 2023 16:12:41 +0200
-Subject: [PATCH 001/114] dt-bindings: arm: qcom: Add oneplus-lemonade(p)
+Subject: [PATCH] dt-bindings: arm: qcom: Add oneplus-lemonade(p)
 
 Document the devicetree bindings for oneplus-lemonade and oneplus-lemonadep.
 
@@ -12,10 +12,10 @@ Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
  1 file changed, 2 insertions(+)
 
 diff --git a/Documentation/devicetree/bindings/arm/qcom.yaml b/Documentation/devicetree/bindings/arm/qcom.yaml
-index ff8a35df786..375da1266ce 100644
+index 121ca557ce1..e5b8025baea 100644
 --- a/Documentation/devicetree/bindings/arm/qcom.yaml
 +++ b/Documentation/devicetree/bindings/arm/qcom.yaml
-@@ -1114,6 +1114,8 @@ properties:
+@@ -1153,6 +1153,8 @@ properties:
        - items:
            - enum:
                - microsoft,surface-duo2
@@ -24,3 +24,6 @@ index ff8a35df786..375da1266ce 100644
                - qcom,sm8350-hdk
                - qcom,sm8350-mtp
                - sony,pdx214-generic
+-- 
+2.56.1
+

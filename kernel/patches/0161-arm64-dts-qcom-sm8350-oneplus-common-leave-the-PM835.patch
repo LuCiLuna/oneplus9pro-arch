@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 05:46:43 -0600
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus-common: leave the PM8350
+ GPIO3 to the firmware
+
+The boot firmware configures PM8350 GPIO3 for the ADC and protects it, so
+drop it from the ADC's pinctrl state. The two ADC pin states also asked
+for both high impedance and bias-disable; keep the first.
+
+Assisted-by: Gemini
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi b/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi
+index 46cb2b22341..694c2fdd252 100644
+--- a/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi
+@@ -963,14 +963,12 @@ gpio1_adc_default: gpio1-adc-default-state {
+ 		pins = "gpio1";
+ 		function = "normal";
+ 		bias-high-impedance;
+-		bias-disable;
+ 	};
+ 
+ 	gpio3_adc_default: gpio3-adc-default-state {
+ 		pins = "gpio3";
+ 		function = "normal";
+ 		bias-high-impedance;
+-		bias-disable;
+ 	};
+ 
+ 	vol_down_n: vol-down-n-state {
+@@ -1040,7 +1038,8 @@ &pmk8350_rtc {
+ };
+ 
+ &pmk8350_vadc {
+-	pinctrl-0 = <&gpio1_adc_default>, <&gpio3_adc_default>;
++	/* pm8350 gpio3 (sid=1, 0x8A40) is TZ-protected and configured by boot firmware */
++	pinctrl-0 = <&gpio1_adc_default>;
+ 	pinctrl-names = "default";
+ 
+ 	channel@0 {
+-- 
+2.56.1
+

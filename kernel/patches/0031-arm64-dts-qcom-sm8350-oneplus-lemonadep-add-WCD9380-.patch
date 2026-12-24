@@ -1,8 +1,8 @@
-From 9e43240f9d9ba1ffa367dae3071e69fe6e604380 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:37:50 +0000
-Subject: [PATCH 031/114] arm64: dts: qcom: sm8350-oneplus-lemonadep: add
- WCD9380 and microphones
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus-lemonadep: add WCD9380 and
+ microphones
 
 WCD9380 on the RX/TX SoundWire buses, the two built-in DMICs (DMIC1 and
 DMIC3, read by the TX macro, clocked by the VA macro) and the headset mic.
@@ -231,3 +231,6 @@ index 90e8fbf85df..489e4a6c40f 100644
  	tp_enable_2v8: tp-2v8-enable-state {
  		pins = "gpio31", "gpio197";
  		function = "gpio";
+-- 
+2.56.1
+

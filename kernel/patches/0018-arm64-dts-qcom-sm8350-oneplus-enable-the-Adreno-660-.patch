@@ -1,8 +1,7 @@
-From b04c3b6098063f4d79bcd90146502479361cb2ae Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 17:54:52 +0000
-Subject: [PATCH 018/114] arm64: dts: qcom: sm8350-oneplus: enable the Adreno
- 660 GPU
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus: enable the Adreno 660 GPU
 
 Point the zap shader at the device-signed firmware and enable the GPU.
 SQE and GMU firmware are the generic qcom/a660_{sqe.fw,gmu.bin}.
@@ -39,3 +38,6 @@ index cbdcb3f779f..16356b74fd1 100644
  };
  
  &i2c2 {
+-- 
+2.56.1
+

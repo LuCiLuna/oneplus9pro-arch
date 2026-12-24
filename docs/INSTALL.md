@@ -76,7 +76,7 @@ fastboot boot op9-boot.img
 
 This changes nothing on the phone. Send the command **once**. The bootloader takes a few seconds
 to hand over, and repeating bootloader commands in a loop can change the active slot. The screen
-may stay black with `fastboot boot`, which doesn't prove anything. Look for USB networking instead:
+works with `fastboot boot` on the tested phone. If yours stays black, look for USB networking:
 
 ```sh
 sudo ip addr add 172.16.42.2/24 dev <usb interface>
@@ -260,7 +260,7 @@ Then update that folder's `pkgver` and patch.
 | `userspace/iio-sensor-proxy` | `iio-sensor-proxy-op9` | 3.9 | Auto-rotate |
 
 `userspace/phosh-op9-quick-settings` isn't a patched package but two new Phosh quick settings:
-**Touch 360 Hz** (stock reaches 360 Hz only in game mode and otherwise runs at 120 Hz) and
+**Touch 240 Hz** (the controller's maximum, about 235 Hz, instead of 120 Hz) and
 **Natural colour** (sRGB colours, like stock's Natural mode, instead of the panel's wide-gamut
 Vivid look). Each remembers its setting across reboots. Build it the same way, then add both to
 Quick Settings and restart Phosh:
@@ -325,7 +325,11 @@ uBlock Origin. To undo the layout, delete the three items above and restart Fire
 
 ## 11. Android apps (Waydroid)
 
-The kernel config already has what Waydroid needs: binder, PSI, nftables NAT and Android's policy
+**This needs the 7.3 kernel of [v0.2](https://github.com/LuCiLuna/oneplus9pro-arch/releases/tag/v0.2).**
+Linux 7.4 dropped the C binder driver for one in Rust, which this build doesn't include, so Waydroid
+can't start on it.
+
+The 7.3 config has what Waydroid needs: binder, PSI, nftables NAT and Android's policy
 routing and packet filters. Without the policy routing, Android has no internet.
 
 ```sh

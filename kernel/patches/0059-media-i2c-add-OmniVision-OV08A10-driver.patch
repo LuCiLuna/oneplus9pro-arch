@@ -1,7 +1,7 @@
-From ad5ff45699c7e30bef96895b5e60c7ec8486bd2b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 00:46:02 +0000
-Subject: [PATCH 059/114] media: i2c: add OmniVision OV08A10 driver
+Subject: [PATCH] media: i2c: add OmniVision OV08A10 driver
 
 The OV08A10 is the 8 MP telephoto sensor of the OnePlus 9 Pro. One
 3264x2448 BGGR mode at 30 fps over two D-PHY lanes at 1.6 Gbps, with the
@@ -13,17 +13,17 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  drivers/media/i2c/Kconfig   |  11 +
  drivers/media/i2c/Makefile  |   1 +
- drivers/media/i2c/ov08a10.c | 909 ++++++++++++++++++++++++++++++++++++
- 3 files changed, 921 insertions(+)
+ drivers/media/i2c/ov08a10.c | 911 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 923 insertions(+)
  create mode 100644 drivers/media/i2c/ov08a10.c
 
 diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
-index efe038849a7..251a7e7f49a 100644
+index e0957aad834..afff1f6b4c7 100644
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -456,6 +456,17 @@ config VIDEO_OV02C10
+@@ -498,6 +498,17 @@ config VIDEO_OV05C10
  	  To compile this driver as a module, choose M here: the
- 	  module will be called ov02c10.
+ 	  module will be called ov05c10.
  
 +config VIDEO_OV08A10
 +	tristate "OmniVision OV08A10 sensor support"
@@ -40,23 +40,23 @@ index efe038849a7..251a7e7f49a 100644
          tristate "OmniVision OV08D10 sensor support"
          help
 diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
-index e00debccb9d..bb6abc63d95 100644
+index 3edf9617947..34fcf2b9149 100644
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -92,6 +92,7 @@ obj-$(CONFIG_VIDEO_OV01A10) += ov01a10.o
- obj-$(CONFIG_VIDEO_OV02A10) += ov02a10.o
+@@ -96,6 +96,7 @@ obj-$(CONFIG_VIDEO_OV02A10) += ov02a10.o
  obj-$(CONFIG_VIDEO_OV02C10) += ov02c10.o
  obj-$(CONFIG_VIDEO_OV02E10) += ov02e10.o
+ obj-$(CONFIG_VIDEO_OV05C10) += ov05c10.o
 +obj-$(CONFIG_VIDEO_OV08A10) += ov08a10.o
  obj-$(CONFIG_VIDEO_OV08D10) += ov08d10.o
  obj-$(CONFIG_VIDEO_OV08X40) += ov08x40.o
  obj-$(CONFIG_VIDEO_OV13858) += ov13858.o
 diff --git a/drivers/media/i2c/ov08a10.c b/drivers/media/i2c/ov08a10.c
 new file mode 100644
-index 00000000000..c05511ccbc0
+index 00000000000..fe4bedf83c6
 --- /dev/null
 +++ b/drivers/media/i2c/ov08a10.c
-@@ -0,0 +1,909 @@
+@@ -0,0 +1,911 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * OmniVision OV08A10 image sensor driver
@@ -526,6 +526,7 @@ index 00000000000..c05511ccbc0
 +}
 +
 +static int ov08a10_set_pad_format(struct v4l2_subdev *sd,
++				  const struct v4l2_subdev_client_info *ci,
 +				  struct v4l2_subdev_state *state,
 +				  struct v4l2_subdev_format *fmt)
 +{
@@ -560,6 +561,7 @@ index 00000000000..c05511ccbc0
 +}
 +
 +static int ov08a10_get_selection(struct v4l2_subdev *sd,
++				 const struct v4l2_subdev_client_info *ci,
 +				 struct v4l2_subdev_state *state,
 +				 struct v4l2_subdev_selection *sel)
 +{
@@ -593,7 +595,7 @@ index 00000000000..c05511ccbc0
 +		},
 +	};
 +
-+	return ov08a10_set_pad_format(sd, state, &fmt);
++	return ov08a10_set_pad_format(sd, NULL, state, &fmt);
 +}
 +
 +static int ov08a10_enable_streams(struct v4l2_subdev *sd,
@@ -966,3 +968,6 @@ index 00000000000..c05511ccbc0
 +
 +MODULE_DESCRIPTION("OmniVision OV08A10 image sensor driver");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

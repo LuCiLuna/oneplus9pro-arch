@@ -1,8 +1,8 @@
-From 2df3dbda2c6f7b31a9c9f03ddbf112aac7271ec0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nia Espera <nespera@igalia.com>
 Date: Sat, 11 Nov 2023 23:46:47 +0100
-Subject: [PATCH 008/114] UNFINISHED: arm64: dts: qcom: sm8350-lemonade(p):
- More feature bringup
+Subject: [PATCH] UNFINISHED: arm64: dts: qcom: sm8350-lemonade(p): More
+ feature bringup
 
 ---
  .../boot/dts/qcom/sm8350-oneplus-common.dtsi  | 294 +++++++++++++++++-
@@ -499,3 +499,6 @@ index 713dc08e696..244611cbb69 100644
 +		bias-pull-down;
 +	};
  };
+-- 
+2.56.1
+

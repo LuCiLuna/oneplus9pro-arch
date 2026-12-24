@@ -1,7 +1,7 @@
-From 7791fec019d1276ec5491ab12d43fef75c6a99b1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 23:22:57 -0600
-Subject: [PATCH 107/114] Input: add Awinic AW8697 haptics driver
+Subject: [PATCH] Input: add Awinic AW8697 haptics driver
 
 Drives an LRA in closed-loop continuous mode through the force feedback
 interface, which needs no waveform data. Settings come from the OnePlus vendor
@@ -376,3 +376,6 @@ index 00000000000..03ef71fc8e2
 +
 +MODULE_DESCRIPTION("Awinic AW8697 haptics driver");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

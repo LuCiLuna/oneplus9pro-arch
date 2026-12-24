@@ -1,7 +1,7 @@
-From 803949750d16e120602ab507e9c69ef04f3d357e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Mon, 2 Nov 2026 00:27:28 -0600
-Subject: [PATCH 110/114] Input: add the OnePlus alert slider
+Subject: [PATCH] Input: add the OnePlus alert slider
 
 A magnet moves between two IST8801 hall sensors, and the difference between
 their readings gives the position. On the OnePlus 9 Pro that reads about +105,
@@ -468,3 +468,6 @@ index 00000000000..e79f2a9e4a0
 +
 +MODULE_DESCRIPTION("OnePlus alert slider driver");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

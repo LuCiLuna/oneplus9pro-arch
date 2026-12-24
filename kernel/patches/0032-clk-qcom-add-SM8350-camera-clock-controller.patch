@@ -1,7 +1,7 @@
-From 20d3919c4e6fba97e35cc9fc92f2d2152756c33a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:49:09 +0000
-Subject: [PATCH 032/114] clk: qcom: add SM8350 camera clock controller
+Subject: [PATCH] clk: qcom: add SM8350 camera clock controller
 
 Ported from the downstream camcc-lahaina.c (tools/port-camcc.py in the
 port tree): vdd voting dropped, 5LPE PLLs mapped to the mainline lucid and
@@ -23,10 +23,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 include/dt-bindings/clock/qcom,sm8350-camcc.h
 
 diff --git a/drivers/clk/qcom/Kconfig b/drivers/clk/qcom/Kconfig
-index d1fc9bf8712..889c2f311b0 100644
+index 27d0ab24d50..01e669c8afb 100644
 --- a/drivers/clk/qcom/Kconfig
 +++ b/drivers/clk/qcom/Kconfig
-@@ -1430,6 +1430,14 @@ config SM_CAMCC_8250
+@@ -1527,6 +1527,14 @@ config SM_CAMCC_8250
  	  Support for the camera clock controller on SM8250 devices.
  	  Say Y if you want to support camera devices and camera functionality.
  
@@ -42,10 +42,10 @@ index d1fc9bf8712..889c2f311b0 100644
  	tristate "SM8450 Camera Clock Controller"
  	depends on ARM64 || COMPILE_TEST
 diff --git a/drivers/clk/qcom/Makefile b/drivers/clk/qcom/Makefile
-index daf25d583be..8b90ddcf97f 100644
+index 6affb5073f2..546e60947cd 100644
 --- a/drivers/clk/qcom/Makefile
 +++ b/drivers/clk/qcom/Makefile
-@@ -161,6 +161,7 @@ obj-$(CONFIG_SM_CAMCC_6350) += camcc-sm6350.o
+@@ -170,6 +170,7 @@ obj-$(CONFIG_SM_CAMCC_6350) += camcc-sm6350.o
  obj-$(CONFIG_SM_CAMCC_7150) += camcc-sm7150.o
  obj-$(CONFIG_SM_CAMCC_8150) += camcc-sm8150.o
  obj-$(CONFIG_SM_CAMCC_8250) += camcc-sm8250.o
@@ -2975,3 +2975,6 @@ index 00000000000..55a359b531b
 +#define TITAN_TOP_GDSC						6
 +
 +#endif
+-- 
+2.56.1
+

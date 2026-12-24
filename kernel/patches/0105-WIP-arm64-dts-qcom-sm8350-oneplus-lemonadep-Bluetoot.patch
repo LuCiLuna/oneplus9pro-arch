@@ -1,8 +1,8 @@
-From 11c7b12278d96747e2a0aea7464349d824f2c99f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 23:07:28 -0600
-Subject: [PATCH 105/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep:
- Bluetooth address
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: Bluetooth
+ address
 
 The chip has no address of its own, so the kernel leaves the controller
 unconfigured and BlueZ sees no adapter. The vendor stack reads it from modem
@@ -30,3 +30,6 @@ index 40ee0da4d04..593a0457255 100644
  /* pm8008i L1 only feeds the telephoto sensor core (DVDD, 1.2 V) */
  &vreg_l1i {
  	regulator-min-microvolt = <1200000>;
+-- 
+2.56.1
+

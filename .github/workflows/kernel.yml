@@ -1,4 +1,4 @@
-# Proves the patch series still applies to v7.3 and that the kernel, its
+# Proves the patch series still applies to v7.4 and that the kernel, its
 # built-in device tree and the modules compile with kernel/op9.config, then
 # packages what a release ships: Image, modules, initramfs and the boot image
 # scripts. The phone's addresses are read from the modem at boot, so nothing
@@ -40,10 +40,10 @@ jobs:
           initramfs/busybox.sh work/busybox
           initramfs/build.sh work/busybox work/initramfs.gz
 
-      - name: Fetch Linux v7.3
+      - name: Fetch Linux v7.4
         # GitHub's mirror is much faster from Actions than git.kernel.org;
         # kernel/build.sh applies the series to it
-        run: git clone -q --depth 1 --branch v7.3 https://github.com/torvalds/linux.git work/linux
+        run: git clone -q --depth 1 --branch v7.4 https://github.com/torvalds/linux.git work/linux
 
       - name: Apply the series and build the device tree, Image and modules
         # Debug info only slows the CI build down; it doesn't change what compiles
@@ -52,7 +52,7 @@ jobs:
           if ! JOBS=$(($(nproc) + 1)) kernel/build.sh work > build.log 2>&1; then
             grep -E 'error:|Error [0-9]|Patch failed|does not apply' build.log | head -40; tail -40 build.log; exit 1
           fi
-          echo "Applied $(git -C work/linux rev-list --count v7.3..HEAD) patches"
+          echo "Applied $(git -C work/linux rev-list --count v7.4..HEAD) patches"
           grep -E 'warning:' build.log | sort -u || true
           ls -l work/build/arch/arm64/boot/Image work/build/op9-builtin.dtb
 

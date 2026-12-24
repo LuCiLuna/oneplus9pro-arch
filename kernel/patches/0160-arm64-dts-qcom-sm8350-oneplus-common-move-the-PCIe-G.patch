@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 05:46:43 -0600
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus-common: move the PCIe GPIOs
+ to the root port
+
+Linux 7.4 describes PERST# and WAKE# on the root port, next to its PHY.
+WAKE# is active low.
+
+Tested on the OnePlus 9 Pro: the Wi-Fi card links at boot and comes back
+after s2idle.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi b/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi
+index 88875f8b6d7..46cb2b22341 100644
+--- a/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8350-oneplus-common.dtsi
+@@ -920,12 +920,12 @@ &pcie0 {
+ 	pinctrl-0 = <&pcie0_default_state>;//, <&pcie0_sleep_state>;
+ 	pinctrl-names = "default";//, "sleep";
+ 
+-	perst-gpios = <&tlmm 94 GPIO_ACTIVE_LOW>;
+-	wake-gpios = <&tlmm 96 GPIO_ACTIVE_HIGH>;
+-
+ 	status = "okay";
+ 
+ 	pcieport0: pcie@0 {
++		reset-gpios = <&tlmm 94 GPIO_ACTIVE_LOW>;
++		wake-gpios = <&tlmm 96 GPIO_ACTIVE_LOW>;
++
+ 		device_type = "pci";
+ 		reg = <0x0 0x0 0x0 0x0 0x0>;
+ 		bus-range = <0x01 0xff>;
+-- 
+2.56.1
+

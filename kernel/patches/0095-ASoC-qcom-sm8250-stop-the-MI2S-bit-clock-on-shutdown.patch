@@ -1,8 +1,7 @@
-From 057583a795cb1f7345dc598f026218576783ec69 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 09:39:21 -0600
-Subject: [PATCH 095/114] ASoC: qcom: sm8250: stop the MI2S bit clock on
- shutdown
+Subject: [PATCH] ASoC: qcom: sm8250: stop the MI2S bit clock on shutdown
 
 Startup turns on the port's bit clock in the DSP with set_sysclk(), but
 nothing turns it off: shutdown was only qcom_snd_sdw_shutdown(). The clock
@@ -19,10 +18,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 42 insertions(+), 1 deletion(-)
 
 diff --git a/sound/soc/qcom/sm8250.c b/sound/soc/qcom/sm8250.c
-index 76dc3a3f4a3..8c6edb7da15 100644
+index d0015e5f525..fbc2ca47443 100644
 --- a/sound/soc/qcom/sm8250.c
 +++ b/sound/soc/qcom/sm8250.c
-@@ -135,6 +135,47 @@ static int sm8250_snd_startup(struct snd_pcm_substream *substream)
+@@ -153,6 +153,47 @@ static int sm8250_snd_startup(struct snd_pcm_substream *substream)
  	return qcom_snd_sdw_startup(substream);
  }
  
@@ -70,7 +69,7 @@ index 76dc3a3f4a3..8c6edb7da15 100644
  static int sm8250_snd_prepare(struct snd_pcm_substream *substream)
  {
  	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
-@@ -155,7 +196,7 @@ static int sm8250_snd_hw_free(struct snd_pcm_substream *substream)
+@@ -173,7 +214,7 @@ static int sm8250_snd_hw_free(struct snd_pcm_substream *substream)
  
  static const struct snd_soc_ops sm8250_be_ops = {
  	.startup = sm8250_snd_startup,
@@ -79,3 +78,6 @@ index 76dc3a3f4a3..8c6edb7da15 100644
  	.hw_free = sm8250_snd_hw_free,
  	.prepare = sm8250_snd_prepare,
  };
+-- 
+2.56.1
+

@@ -1,10 +1,10 @@
-# OnePlus 9 Pro quick settings for phosh: 360 Hz touch and Natural colour.
+# OnePlus 9 Pro quick settings for phosh: 240 Hz touch and Natural colour.
 # Plugins use phosh's own classes, so this builds against the source of the
 # phosh version that is installed; rebuild when phosh is upgraded.
 
 pkgname=phosh-op9-quick-settings
 pkgver=1
-pkgrel=1
+pkgrel=2
 _phoshver=0.57.0
 pkgdesc='OnePlus 9 Pro quick settings for phosh (touch report rate, Natural colour)'
 arch=(aarch64)

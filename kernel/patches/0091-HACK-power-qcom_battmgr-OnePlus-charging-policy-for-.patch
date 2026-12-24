@@ -1,8 +1,8 @@
-From 73bcd4c8f835326e8e8a276b291bb19c111acc9b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 09:56:45 +0000
-Subject: [PATCH 091/114] HACK: power: qcom_battmgr: OnePlus charging policy
- for USB-C PD
+Subject: [PATCH] HACK: power: qcom_battmgr: OnePlus charging policy for USB-C
+ PD
 
 The OnePlus charger firmware leaves all charging policy to the AP, which
 Android keeps in oplus_chg: VBUS stays at 5 V and battery current at
@@ -30,8 +30,8 @@ Tested with a PD charger: 8.84 V at the phone, 2.77 A offered.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  .../dts/qcom/sm8350-oneplus-lemonadep.dts     |   1 +
- drivers/power/supply/qcom_battmgr.c           | 379 +++++++++++++++++-
- 2 files changed, 358 insertions(+), 22 deletions(-)
+ drivers/power/supply/qcom_battmgr.c           | 375 +++++++++++++++++-
+ 2 files changed, 354 insertions(+), 22 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts b/arch/arm64/boot/dts/qcom/sm8350-oneplus-lemonadep.dts
 index f64bbf847e1..0a388a9a301 100644
@@ -46,7 +46,7 @@ index f64bbf847e1..0a388a9a301 100644
  	oplus,otg-wrx-en-gpios = <&pm8350c_gpios 6 GPIO_ACTIVE_HIGH>;
  	pinctrl-0 = <&otg_boost_default>, <&otg_wrx_en_default>;
 diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index e926ca18945..dee91231b6e 100644
+index c75241884de..e7c857b1e62 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
 @@ -50,11 +50,14 @@ enum qcom_battmgr_variant {
@@ -97,17 +97,7 @@ index e926ca18945..dee91231b6e 100644
  
  	/*
  	 * @lock is used to prevent concurrent power supply requests to the
-@@ -1015,6 +1038,9 @@ static int qcom_battmgr_usb_sm8350_update(struct qcom_battmgr *battmgr,
- 		return -EINVAL;
- 
- 	prop = sm8350_usb_prop_map[psp];
-+	/* OnePlus firmware's USB_TYPE stays at the BC1.2 result, even on PD */
-+	if (battmgr->otg_boost && prop == USB_TYPE)
-+		prop = USB_ADAP_TYPE;
- 
- 	mutex_lock(&battmgr->lock);
- 	ret = qcom_battmgr_request_property(battmgr, BATTMGR_USB_PROPERTY_GET, prop, 0);
-@@ -1259,6 +1285,7 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
+@@ -1260,6 +1283,7 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
  			goto unknown;
  		/* the firmware turns the OTG switch off on every detach */
  		schedule_work(&battmgr->otg_work);
@@ -115,7 +105,7 @@ index e926ca18945..dee91231b6e 100644
  		fallthrough;
  	case NOTIF_OPLUS_USB_ONLINE:
  	case NOTIF_OPLUS_USB_PRESENT:
-@@ -1266,6 +1293,14 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
+@@ -1267,6 +1291,14 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
  		if (!battmgr->otg_boost)
  			goto unknown;
  		power_supply_changed(battmgr->usb_psy);
@@ -130,7 +120,7 @@ index e926ca18945..dee91231b6e 100644
  		break;
  	default:
  unknown:
-@@ -1453,6 +1488,8 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
+@@ -1480,6 +1512,8 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  			battmgr->error = le32_to_cpu(resp->intval.result);
  			if (battmgr->error)
  				goto out_complete;
@@ -139,7 +129,7 @@ index e926ca18945..dee91231b6e 100644
  		}
  
  		switch (property) {
-@@ -1545,7 +1582,7 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
+@@ -1572,7 +1606,7 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  		if (battmgr->error)
  			goto out_complete;
  
@@ -148,15 +138,7 @@ index e926ca18945..dee91231b6e 100644
  
  		switch (property) {
  		case USB_ONLINE:
-@@ -1567,6 +1604,7 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
- 			battmgr->usb.current_limit = le32_to_cpu(resp->intval.value);
- 			break;
- 		case USB_TYPE:
-+		case USB_ADAP_TYPE:
- 			battmgr->usb.usb_type = le32_to_cpu(resp->intval.value);
- 			break;
- 		default:
-@@ -1664,6 +1702,7 @@ static void qcom_battmgr_enable_worker(struct work_struct *work)
+@@ -1691,6 +1725,7 @@ static void qcom_battmgr_enable_worker(struct work_struct *work)
  		mutex_unlock(&battmgr->lock);
  		if (ret)
  			dev_err(battmgr->dev, "failed to enable OTG: %d\n", ret);
@@ -164,7 +146,7 @@ index e926ca18945..dee91231b6e 100644
  	}
  }
  
-@@ -1710,6 +1749,272 @@ static void qcom_battmgr_otg_off(void *data)
+@@ -1737,6 +1772,272 @@ static void qcom_battmgr_otg_off(void *data)
  	gpiod_set_value_cansleep(battmgr->otg_wrx_en, 0);
  }
  
@@ -437,7 +419,7 @@ index e926ca18945..dee91231b6e 100644
  static void qcom_battmgr_pdr_notify(void *priv, int state)
  {
  	struct qcom_battmgr *battmgr = priv;
-@@ -1738,11 +2043,11 @@ static char *qcom_battmgr_battery[] = { "battery" };
+@@ -1765,11 +2066,11 @@ static char *qcom_battmgr_battery[] = { "battery" };
  /*
   * HACK: "echo <id> > usb_prop" reads a USB property by its firmware index,
   * "echo <id> <value> > usb_prop" writes one; cat shows the last value read.
@@ -452,7 +434,7 @@ index e926ca18945..dee91231b6e 100644
  	char buf[32];
  	u32 prop, value;
  	int n, ret;
-@@ -1758,46 +2063,68 @@ static ssize_t qcom_battmgr_dbg_usb_write(struct file *file, const char __user *
+@@ -1785,46 +2086,68 @@ static ssize_t qcom_battmgr_dbg_usb_write(struct file *file, const char __user *
  		return -EINVAL;
  
  	mutex_lock(&battmgr->lock);
@@ -533,7 +515,7 @@ index e926ca18945..dee91231b6e 100644
  	const struct power_supply_desc *psy_desc;
  	struct power_supply_config psy_cfg_supply = {};
  	struct power_supply_config psy_cfg = {};
-@@ -1913,6 +2240,14 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
+@@ -1940,6 +2263,14 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  					   qcom_battmgr_otg_worker);
  		if (ret)
  			return ret;
@@ -548,7 +530,7 @@ index e926ca18945..dee91231b6e 100644
  	}
  
  	battmgr->client = devm_pmic_glink_client_alloc(dev, PMIC_GLINK_OWNER_BATTMGR,
-@@ -1924,9 +2259,9 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
+@@ -1951,9 +2282,9 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  
  	pmic_glink_client_register(battmgr->client);
  
@@ -561,3 +543,6 @@ index e926ca18945..dee91231b6e 100644
  
  	return 0;
  }
+-- 
+2.56.1
+

@@ -1,8 +1,8 @@
-From beda7d938301a6bf970e806ebe87c95086ef7a02 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 03:21:02 +0000
-Subject: [PATCH 074/114] clk: qcom: gcc-sm8350: Do not turn off PCIe GDSCs
- during gdsc_disable()
+Subject: [PATCH] clk: qcom: gcc-sm8350: Do not turn off PCIe GDSCs during
+ gdsc_disable()
 
 With PWRSTS_OFF_ON, PCIe GDSCs are turned off during gdsc_disable(). On
 system suspend genpd then powers pcie_0_gdsc off, and on resume it never
@@ -24,7 +24,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/clk/qcom/gcc-sm8350.c b/drivers/clk/qcom/gcc-sm8350.c
-index 2d94f3046b7..35f8d2d6b9a 100644
+index 3b7aef50cfe..0b12d61530a 100644
 --- a/drivers/clk/qcom/gcc-sm8350.c
 +++ b/drivers/clk/qcom/gcc-sm8350.c
 @@ -3421,7 +3421,7 @@ static struct gdsc pcie_0_gdsc = {
@@ -45,3 +45,6 @@ index 2d94f3046b7..35f8d2d6b9a 100644
  };
  
  static struct gdsc ufs_card_gdsc = {
+-- 
+2.56.1
+

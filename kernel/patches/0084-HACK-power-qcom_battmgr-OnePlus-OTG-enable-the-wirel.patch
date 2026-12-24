@@ -1,8 +1,8 @@
-From ea6a8c8b219138dd453ca2bf84ee39ff4b651525 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 06:22:32 +0000
-Subject: [PATCH 084/114] HACK: power: qcom_battmgr: OnePlus OTG: enable the
- wireless RX path too
+Subject: [PATCH] HACK: power: qcom_battmgr: OnePlus OTG: enable the wireless
+ RX path too
 
 Without it the OTG boost also reaches the PM8350B USB input: the charger
 firmware reports a charger present 5.5 s after OTG starts, runs charger
@@ -47,7 +47,7 @@ index 831f1524d05..4c8b18dadfb 100644
  	dai@20 {
  		reg = <TERTIARY_MI2S_RX>;
 diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index 279bb135898..e926ca18945 100644
+index c62f39be6cf..c75241884de 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
 @@ -353,6 +353,7 @@ struct qcom_battmgr {
@@ -58,7 +58,7 @@ index 279bb135898..e926ca18945 100644
  	struct work_struct otg_work;
  	bool otg_on;
  
-@@ -1228,6 +1229,7 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
+@@ -1229,6 +1230,7 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
  
  	notification = le32_to_cpu(msg->notification);
  	notification &= 0xff;
@@ -66,7 +66,7 @@ index 279bb135898..e926ca18945 100644
  	switch (notification) {
  	case NOTIF_BAT_INFO:
  		battmgr->info.valid = false;
-@@ -1679,11 +1681,13 @@ static void qcom_battmgr_otg_worker(struct work_struct *work)
+@@ -1706,11 +1708,13 @@ static void qcom_battmgr_otg_worker(struct work_struct *work)
  	if (on) {
  		ret = qcom_battmgr_request_property(battmgr, BATTMGR_USB_PROPERTY_SET,
  						    OPLUS_USB_OTG_EN, 1);
@@ -80,7 +80,7 @@ index 279bb135898..e926ca18945 100644
  		ret = qcom_battmgr_request_property(battmgr, BATTMGR_USB_PROPERTY_SET,
  						    OPLUS_USB_OTG_EN, 0);
  		if (!ret)
-@@ -1694,6 +1698,8 @@ static void qcom_battmgr_otg_worker(struct work_struct *work)
+@@ -1721,6 +1725,8 @@ static void qcom_battmgr_otg_worker(struct work_struct *work)
  
  	if (ret)
  		dev_err(battmgr->dev, "failed to turn OTG %s: %d\n", on ? "on" : "off", ret);
@@ -89,7 +89,7 @@ index 279bb135898..e926ca18945 100644
  }
  
  static void qcom_battmgr_otg_off(void *data)
-@@ -1701,6 +1707,7 @@ static void qcom_battmgr_otg_off(void *data)
+@@ -1728,6 +1734,7 @@ static void qcom_battmgr_otg_off(void *data)
  	struct qcom_battmgr *battmgr = data;
  
  	gpiod_set_value_cansleep(battmgr->otg_boost, 0);
@@ -97,7 +97,7 @@ index 279bb135898..e926ca18945 100644
  }
  
  static void qcom_battmgr_pdr_notify(void *priv, int state)
-@@ -1891,6 +1898,12 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
+@@ -1918,6 +1925,12 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  		return dev_err_probe(dev, PTR_ERR(battmgr->otg_boost),
  				     "failed to get OTG boost GPIO\n");
  
@@ -110,3 +110,6 @@ index 279bb135898..e926ca18945 100644
  	if (battmgr->otg_boost) {
  		ret = devm_add_action_or_reset(dev, qcom_battmgr_otg_off, battmgr);
  		if (ret)
+-- 
+2.56.1
+

@@ -1,7 +1,7 @@
-From 939b40287e60597db8ddadbcb1c506736d728de0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Vsevolod Nevorotov <sevanevorotov29@gmail.com>
 Date: Thu, 10 Sep 2026 14:07:22 +0700
-Subject: [PATCH 019/114] dt-bindings: input: touchscreen: add Synaptics S3908
+Subject: [PATCH] dt-bindings: input: touchscreen: add Synaptics S3908
  controller
 
 Add devicetree schema binding for the Synaptics S3908 TouchComm
@@ -89,3 +89,6 @@ index 00000000000..68479b0b7d7
 +            wakeup-source;
 +        };
 +    };
+-- 
+2.56.1
+

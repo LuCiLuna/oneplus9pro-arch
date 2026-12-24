@@ -1,8 +1,7 @@
-From 90d6e5fa685f01d7e446fd0c0c19797313f48e75 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:49:09 +0000
-Subject: [PATCH 035/114] arm64: dts: qcom: sm8350: add camcc and CCI
- controllers
+Subject: [PATCH] arm64: dts: qcom: sm8350: add camcc and CCI controllers
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -10,7 +9,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 132 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8350.dtsi b/arch/arm64/boot/dts/qcom/sm8350.dtsi
-index 05aace87858..bbf7494ad6d 100644
+index b8c754fb946..f22d44f56ba 100644
 --- a/arch/arm64/boot/dts/qcom/sm8350.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sm8350.dtsi
 @@ -11,6 +11,7 @@
@@ -21,7 +20,7 @@ index 05aace87858..bbf7494ad6d 100644
  #include <dt-bindings/clock/qcom,sm8350-videocc.h>
  #include <dt-bindings/dma/qcom-gpi.h>
  #include <dt-bindings/firmware/qcom,scm.h>
-@@ -2989,6 +2990,101 @@ videocc: clock-controller@abf0000 {
+@@ -2987,6 +2988,101 @@ videocc: clock-controller@abf0000 {
  			#power-domain-cells = <1>;
  		};
  
@@ -123,7 +122,7 @@ index 05aace87858..bbf7494ad6d 100644
  		mdss: display-subsystem@ae00000 {
  			compatible = "qcom,sm8350-mdss";
  			reg = <0 0x0ae00000 0 0x1000>;
-@@ -3492,6 +3588,42 @@ tlmm: pinctrl@f100000 {
+@@ -3490,6 +3586,42 @@ tlmm: pinctrl@f100000 {
  			gpio-ranges = <&tlmm 0 0 204>;
  			wakeup-parent = <&pdc>;
  
@@ -166,3 +165,6 @@ index 05aace87858..bbf7494ad6d 100644
  			sdc2_default_state: sdc2-default-state {
  				clk-pins {
  					pins = "sdc2_clk";
+-- 
+2.56.1
+

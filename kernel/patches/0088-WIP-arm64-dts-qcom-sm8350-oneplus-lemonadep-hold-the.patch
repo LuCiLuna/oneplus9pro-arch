@@ -1,8 +1,8 @@
-From b2526726196678e543e47b1c13bfb17ee13a3ee0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 08:42:41 +0000
-Subject: [PATCH 088/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: hold
- the splash clocks in simple-framebuffer
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: hold the
+ splash clocks in simple-framebuffer
 
 simpledrm now keeps the MDSS GDSC and the display clocks ABL runs the
 splash with enabled until msm takes over, so MDSS runtime PM during msm
@@ -45,3 +45,6 @@ index 4c8b18dadfb..3111cf0046e 100644
  };
  
  &mpss {
+-- 
+2.56.1
+

@@ -1,8 +1,8 @@
-From 76a5e9e10425f39420ccb28a503bc493ee163671 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:37:50 +0000
-Subject: [PATCH 029/114] ASoC: codecs: lpass-va-macro: expose DMIC clocks as
- DAPM supplies
+Subject: [PATCH] ASoC: codecs: lpass-va-macro: expose DMIC clocks as DAPM
+ supplies
 
 The DMIC clock generators live in the VA macro, but on SM8350 phones the
 DMICs are read by the TX macro (MSM_DMIC inputs), which never enables
@@ -15,7 +15,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 22 insertions(+)
 
 diff --git a/sound/soc/codecs/lpass-va-macro.c b/sound/soc/codecs/lpass-va-macro.c
-index dbc5795b927..e794a4dd4ef 100644
+index 61b24a1e4dd..82b26761e87 100644
 --- a/sound/soc/codecs/lpass-va-macro.c
 +++ b/sound/soc/codecs/lpass-va-macro.c
 @@ -1217,9 +1217,31 @@ static const struct snd_soc_dapm_widget va_macro_dapm_widgets[] = {
@@ -50,3 +50,6 @@ index dbc5795b927..e794a4dd4ef 100644
  	{"VA_AIF1 CAP", NULL, "VA_MCLK"},
  	{"VA_AIF2 CAP", NULL, "VA_MCLK"},
  	{"VA_AIF3 CAP", NULL, "VA_MCLK"},
+-- 
+2.56.1
+

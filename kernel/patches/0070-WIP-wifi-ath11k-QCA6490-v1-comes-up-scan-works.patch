@@ -1,7 +1,7 @@
-From 00647c56da8909983e34aa26534028b0dca092a0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 02:24:46 +0000
-Subject: [PATCH 070/114] WIP: wifi: ath11k: QCA6490 v1 comes up (scan works)
+Subject: [PATCH] WIP: wifi: ath11k: QCA6490 v1 comes up (scan works)
 
 Three things kept the early QCA6490 (HSP 1.1) silicon of the OnePlus 9
 Pro from initialising:
@@ -32,10 +32,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  4 files changed, 165 insertions(+), 11 deletions(-)
 
 diff --git a/drivers/net/wireless/ath/ath11k/core.c b/drivers/net/wireless/ath/ath11k/core.c
-index af0c7991044..41860904b82 100644
+index 3b379bd0a01..d8b1b784b1e 100644
 --- a/drivers/net/wireless/ath/ath11k/core.c
 +++ b/drivers/net/wireless/ath/ath11k/core.c
-@@ -2627,22 +2627,16 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
+@@ -2622,22 +2622,16 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
  	ab->hw_params = *hw_params;
  
  	/*
@@ -64,10 +64,10 @@ index af0c7991044..41860904b82 100644
  
  	ath11k_info(ab, "%s\n", ab->hw_params.name);
 diff --git a/drivers/net/wireless/ath/ath11k/reg.c b/drivers/net/wireless/ath/ath11k/reg.c
-index 0879a132b67..9f9b769deda 100644
+index 1030e119fd9..84c56621dab 100644
 --- a/drivers/net/wireless/ath/ath11k/reg.c
 +++ b/drivers/net/wireless/ath/ath11k/reg.c
-@@ -735,6 +735,14 @@ ath11k_reg_build_regd(struct ath11k_base *ab,
+@@ -737,6 +737,14 @@ ath11k_reg_build_regd(struct ath11k_base *ab,
  		flags |= ath11k_map_fw_reg_flags(reg_rule->flags);
  		flags |= ath11k_map_fw_phy_flags(reg_info->phybitmap);
  
@@ -83,7 +83,7 @@ index 0879a132b67..9f9b769deda 100644
  				       reg_rule->start_freq,
  				       reg_rule->end_freq, max_bw,
 diff --git a/drivers/net/wireless/ath/ath11k/wmi.c b/drivers/net/wireless/ath/ath11k/wmi.c
-index d7239b3d934..c92163c91e9 100644
+index 443e49aeb75..61d0eccb018 100644
 --- a/drivers/net/wireless/ath/ath11k/wmi.c
 +++ b/drivers/net/wireless/ath/ath11k/wmi.c
 @@ -91,6 +91,8 @@ struct wmi_tlv_mgmt_rx_parse {
@@ -271,7 +271,7 @@ index d7239b3d934..c92163c91e9 100644
  	init_param.res_cfg = &wmi_ab->wlan_resource_config;
  	init_param.num_mem_chunks = wmi_ab->num_mem_chunks;
  	init_param.hw_mode_id = wmi_ab->preferred_hw_mode;
-@@ -9327,6 +9468,7 @@ void ath11k_wmi_detach(struct ath11k_base *ab)
+@@ -9336,6 +9477,7 @@ void ath11k_wmi_detach(struct ath11k_base *ab)
  		ath11k_wmi_pdev_detach(ab, i);
  
  	ath11k_wmi_free_dbring_caps(ab);
@@ -307,3 +307,6 @@ index b2dade0516a..d125725375e 100644
  	enum wmi_host_hw_mode_config_type preferred_hw_mode;
  	struct target_resource_config  wlan_resource_config;
  
+-- 
+2.56.1
+

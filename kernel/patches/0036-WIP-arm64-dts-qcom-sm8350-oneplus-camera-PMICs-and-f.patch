@@ -1,8 +1,8 @@
-From dc8a375dc17d91c7a406ebcba7a2045b1b47c2c5 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 10:49:09 +0000
-Subject: [PATCH 036/114] WIP: arm64: dts: qcom: sm8350-oneplus: camera PMICs
- and front IMX471
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus: camera PMICs and front
+ IMX471
 
 PM8008i/j on i2c13, the GPIO-switched front VANA LDO and the IMX471 on
 CCI1 bus 1 at 0x10 (chip id verified). The sensor endpoint points at a
@@ -291,3 +291,6 @@ index 489e4a6c40f..b92726b7949 100644
  	wcd_reset_n: wcd-reset-n-state {
  		pins = "gpio88";
  		function = "gpio";
+-- 
+2.56.1
+

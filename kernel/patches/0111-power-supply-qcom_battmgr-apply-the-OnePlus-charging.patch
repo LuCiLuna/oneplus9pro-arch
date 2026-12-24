@@ -1,8 +1,8 @@
-From 0415c768e106f00437774260b449c1dbeb0a27b0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Mon, 2 Nov 2026 02:03:01 -0600
-Subject: [PATCH 111/114] power: supply: qcom_battmgr: apply the OnePlus
- charging limits to wireless
+Subject: [PATCH] power: supply: qcom_battmgr: apply the OnePlus charging
+ limits to wireless
 
 The charging firmware receives power from the wireless coil without any
 help from the AP, so the receiver starts charging as soon as it is placed
@@ -21,7 +21,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 36 insertions(+), 8 deletions(-)
 
 diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index 2f1bde1b283..39e0e70dae3 100644
+index b46798b157e..f46cd54f5b8 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
 @@ -45,6 +45,8 @@ enum qcom_battmgr_variant {
@@ -33,7 +33,7 @@ index 2f1bde1b283..39e0e70dae3 100644
  #define NOTIF_OPLUS_USB_PRESENT		0x3d
  #define NOTIF_OPLUS_USB_APSD_DONE	0x3e
  #define NOTIF_OPLUS_USB_NO_PRESENT	0x3f
-@@ -1296,6 +1298,13 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
+@@ -1294,6 +1296,13 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
  		power_supply_changed(battmgr->usb_psy);
  		mod_delayed_work(system_percpu_wq, &battmgr->chg_work, HZ);
  		break;
@@ -47,7 +47,7 @@ index 2f1bde1b283..39e0e70dae3 100644
  	case NOTIF_OPLUS_SVID:
  	case NOTIF_OTHER_SVID:
  		if (!battmgr->otg_boost)
-@@ -1776,6 +1785,7 @@ static const struct {
+@@ -1797,6 +1806,7 @@ static const struct {
  };
  
  #define CHG_FCC_5V		1100000
@@ -55,7 +55,7 @@ index 2f1bde1b283..39e0e70dae3 100644
  #define CHG_ICL_9V		2000000
  #define CHG_ICL_CDP		1500000
  #define CHG_ICL_DEFAULT		500000
-@@ -1849,7 +1859,7 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
+@@ -1870,7 +1880,7 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
  	union power_supply_propval temp, volt, curr, status;
  	u32 online, type, vbus, vmax, cmax, icl = 0, fcc, fv;
  	unsigned long next = CHG_POLL;
@@ -64,7 +64,7 @@ index 2f1bde1b283..39e0e70dae3 100644
  	int zone, ret;
  
  	if (!battmgr->service_up)
-@@ -1882,8 +1892,15 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
+@@ -1903,8 +1913,15 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
  	ret = qcom_battmgr_chg_get(battmgr, USB_ONLINE, &online);
  	if (ret)
  		goto out;
@@ -82,7 +82,7 @@ index 2f1bde1b283..39e0e70dae3 100644
  
  	if (!battmgr->chg.online) {
  		battmgr->chg.online = true;
-@@ -1903,6 +1920,10 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
+@@ -1924,6 +1941,10 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
  	if (ret)
  		goto out;
  
@@ -93,7 +93,7 @@ index 2f1bde1b283..39e0e70dae3 100644
  	ret = qcom_battmgr_chg_get(battmgr, USB_ADAP_TYPE, &type);
  	if (!ret)
  		ret = qcom_battmgr_chg_get(battmgr, USB_VOLT_NOW, &vbus);
-@@ -1957,11 +1978,14 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
+@@ -1978,11 +1999,14 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
  		battmgr->chg.icl = icl;
  	}
  
@@ -109,7 +109,7 @@ index 2f1bde1b283..39e0e70dae3 100644
  		fcc = min_t(u32, fcc, CHG_FCC_5V);
  
  	/* the gauge is set up for a higher float voltage and won't report full */
-@@ -1990,10 +2014,14 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
+@@ -2011,10 +2035,14 @@ static void qcom_battmgr_chg_worker(struct work_struct *work)
  		if (ret)
  			goto out;
  		battmgr->chg.fcc = fcc;
@@ -128,3 +128,6 @@ index 2f1bde1b283..39e0e70dae3 100644
  	}
  
  	enable = fcc && !battmgr->chg.full;
+-- 
+2.56.1
+

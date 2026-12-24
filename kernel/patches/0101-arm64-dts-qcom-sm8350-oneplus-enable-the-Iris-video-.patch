@@ -1,8 +1,7 @@
-From eca551ee7eb424fd656cdbce0c8d2c8de21af05a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 14:40:43 -0600
-Subject: [PATCH 101/114] arm64: dts: qcom: sm8350-oneplus: enable the Iris
- video codec
+Subject: [PATCH] arm64: dts: qcom: sm8350-oneplus: enable the Iris video codec
 
 Uses the firmware from the phone's vendor partition, as the phone only
 accepts images signed for it. 4K H.264, HEVC and VP9 decode at 130-150 fps
@@ -29,3 +28,6 @@ index c40f6155a33..f3a7b2ff93d 100644
  &mdss {
  	//status = "okay";
  };
+-- 
+2.56.1
+

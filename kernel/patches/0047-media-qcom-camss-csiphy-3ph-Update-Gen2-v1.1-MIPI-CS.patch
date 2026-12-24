@@ -1,8 +1,8 @@
-From 650cb49e20e8d5f2b5efe2ac74afe8226496122a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: David Heidelberg <david@ixit.cz>
 Date: Sun, 1 Mar 2026 01:04:57 +0100
-Subject: [PATCH 047/114] media: qcom: camss: csiphy-3ph: Update Gen2 v1.1 MIPI
- CSI-2 C-PHY init
+Subject: [PATCH] media: qcom: camss: csiphy-3ph: Update Gen2 v1.1 MIPI CSI-2
+ C-PHY init
 
 These values should improve C-PHY behaviour. Should match most recent
 Qualcomm code.
@@ -15,7 +15,7 @@ Signed-off-by: David Heidelberg <david@ixit.cz>
  1 file changed, 9 insertions(+), 10 deletions(-)
 
 diff --git a/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c b/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
-index 83de89a88db..25a3554ef20 100644
+index 758ef452554..3832acc1aca 100644
 --- a/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
 +++ b/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
 @@ -232,9 +232,9 @@ csiphy_lane_regs lane_regs_sdm845[] = {
@@ -65,3 +65,6 @@ index 83de89a88db..25a3554ef20 100644
  };
  
  /* GEN2 1.1 2PH */
+-- 
+2.56.1
+

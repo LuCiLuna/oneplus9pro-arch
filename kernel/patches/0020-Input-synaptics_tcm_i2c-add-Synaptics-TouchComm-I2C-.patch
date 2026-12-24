@@ -1,8 +1,8 @@
-From fc3569685f3dd11005668e15ec54fc57a411e101 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Vsevolod Nevorotov <sevanevorotov29@gmail.com>
 Date: Thu, 10 Sep 2026 14:07:23 +0700
-Subject: [PATCH 020/114] Input: synaptics_tcm_i2c - add Synaptics TouchComm
- I2C touchscreen driver
+Subject: [PATCH] Input: synaptics_tcm_i2c - add Synaptics TouchComm I2C
+ touchscreen driver
 
 Add input touchscreen driver for Synaptics TouchComm (TCM) generation-1
 controllers connected over I2C that boot into application mode out of
@@ -25,10 +25,10 @@ Signed-off-by: Vsevolod Nevorotov <sevanevorotov29@gmail.com>
  create mode 100644 drivers/input/touchscreen/synaptics_tcm_i2c.c
 
 diff --git a/MAINTAINERS b/MAINTAINERS
-index 782389bd5cd..d3200bd345f 100644
+index 108f16c465a..ea6cef5e8f5 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -26442,6 +26442,13 @@ S:	Maintained
+@@ -27166,6 +27166,13 @@ S:	Maintained
  F:	Documentation/devicetree/bindings/regulator/silergy,sy8106a.yaml
  F:	drivers/regulator/sy8106a-regulator.c
  
@@ -1119,3 +1119,6 @@ index 00000000000..2553dabd392
 +MODULE_DESCRIPTION("Synaptics TouchComm I2C touchscreen driver");
 +MODULE_AUTHOR("Vsevolod Nevorotov <sevanevorotov29@gmail.com>");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

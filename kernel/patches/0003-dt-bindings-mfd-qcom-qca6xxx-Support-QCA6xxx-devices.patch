@@ -1,8 +1,7 @@
-From ce349c66925f426d2843d99f085a2eebcc25cff3 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nia Espera <nespera@igalia.com>
 Date: Sun, 12 Nov 2023 16:33:10 +0100
-Subject: [PATCH 003/114] dt-bindings: mfd: qcom,qca6xxx: Support QCA6xxx
- devices
+Subject: [PATCH] dt-bindings: mfd: qcom,qca6xxx: Support QCA6xxx devices
 
 ---
  .../devicetree/bindings/mfd/qcom,qca6xxx.yaml | 85 +++++++++++++++++++
@@ -100,3 +99,6 @@ index 00000000000..ba7ff6cfdd0
 +      pinctrl-1 = <&wlan_active_state &bt_active_state>;
 +    };
 +...
+-- 
+2.56.1
+

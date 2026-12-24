@@ -1,8 +1,8 @@
-From 06536c0c9da2e870190f8f387e6a3487a09725aa Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 09:58:07 +0000
-Subject: [PATCH 025/114] HACK: power: qcom_battmgr: allow skipping the ADSP
- battery on OnePlus 9 Pro
+Subject: [PATCH] HACK: power: qcom_battmgr: allow skipping the ADSP battery on
+ OnePlus 9 Pro
 
 The OnePlus 9 Pro gauges its dual-cell battery with an external bq27541
 and the ADSP battery manager always reports 0%. With both registered,
@@ -30,10 +30,10 @@ index 16356b74fd1..d2a95636631 100644
  		#size-cells = <0>;
  
 diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index 7716eb9e1af..c4cacd64724 100644
+index 58e238e6fb2..bd3f60e9e8d 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
-@@ -1209,7 +1209,8 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
+@@ -1210,7 +1210,8 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
  	case NOTIF_BAT_STATUS:
  	case NOTIF_BAT_PROPERTY:
  	case NOTIF_BAT_CHARGING_STATE:
@@ -43,7 +43,7 @@ index 7716eb9e1af..c4cacd64724 100644
  		break;
  	case NOTIF_USB_PROPERTY:
  		power_supply_changed(battmgr->usb_psy);
-@@ -1695,10 +1696,16 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
+@@ -1722,10 +1723,16 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  		else
  			psy_desc = &sm8350_bat_psy_desc;
  
@@ -64,3 +64,6 @@ index 7716eb9e1af..c4cacd64724 100644
  
  		battmgr->usb_psy = devm_power_supply_register(dev, &sm8350_usb_psy_desc, &psy_cfg_supply);
  		if (IS_ERR(battmgr->usb_psy))
+-- 
+2.56.1
+

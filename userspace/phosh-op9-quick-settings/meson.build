@@ -16,7 +16,7 @@ deps = [
 
 plugins = {
   'op9-touch-rate-quick-setting': ['OP9_QS_TOUCH_RATE', 'Touch report rate',
-                                   'Switch the touchscreen between 360 Hz and 120 Hz'],
+                                   'Switch the touchscreen between 240 Hz and 120 Hz'],
   'op9-natural-colour-quick-setting': ['OP9_QS_NATURAL_COLOUR', 'Natural colour',
                                        'Switch between sRGB (Natural) and wide-gamut (Vivid) colours'],
 }

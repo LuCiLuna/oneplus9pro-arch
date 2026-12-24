@@ -1,8 +1,8 @@
-From ae1d1b8daae67cb34a0d14fd6af866d1ce7bd980 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 15:22:12 -0600
-Subject: [PATCH 102/114] media: iris: requeue buffers when a gen1 decoder
- resumes without a capture restart
+Subject: [PATCH] media: iris: requeue buffers when a gen1 decoder resumes
+ without a capture restart
 
 HFI_FLUSH_ALL and HFI_FLUSH_OUTPUT also return the DPB buffers. They were only
 given back by a capture queue restart, so decoding stalled after a few frames in
@@ -23,10 +23,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 46 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/media/platform/qcom/iris/iris_vdec.c b/drivers/media/platform/qcom/iris/iris_vdec.c
-index 9e228b70420..de15549ba58 100644
+index 0dd33ff447b..ee367ea58d2 100644
 --- a/drivers/media/platform/qcom/iris/iris_vdec.c
 +++ b/drivers/media/platform/qcom/iris/iris_vdec.c
-@@ -358,10 +358,31 @@ void iris_vdec_src_change(struct iris_inst *inst)
+@@ -366,10 +366,31 @@ void iris_vdec_src_change(struct iris_inst *inst)
  	v4l2_event_queue_fh(&inst->fh, &event);
  }
  
@@ -58,7 +58,7 @@ index 9e228b70420..de15549ba58 100644
  	ret = iris_set_properties(inst, V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE);
  	if (ret)
  		return ret;
-@@ -471,7 +492,8 @@ int iris_vdec_start_cmd(struct iris_inst *inst)
+@@ -479,7 +500,8 @@ int iris_vdec_start_cmd(struct iris_inst *inst)
  	const struct iris_hfi_session_ops *hfi_ops = inst->hfi_session_ops;
  	enum iris_inst_sub_state clear_sub_state = 0;
  	struct vb2_queue *dst_vq;
@@ -68,7 +68,7 @@ index 9e228b70420..de15549ba58 100644
  
  	dst_vq = v4l2_m2m_get_dst_vq(inst->m2m_ctx);
  
-@@ -479,6 +501,7 @@ int iris_vdec_start_cmd(struct iris_inst *inst)
+@@ -487,6 +509,7 @@ int iris_vdec_start_cmd(struct iris_inst *inst)
  	    inst->sub_state & IRIS_INST_SUB_DRC_LAST) {
  		vb2_clear_last_buffer_dequeued(dst_vq);
  		clear_sub_state = IRIS_INST_SUB_DRC | IRIS_INST_SUB_DRC_LAST;
@@ -76,7 +76,7 @@ index 9e228b70420..de15549ba58 100644
  
  		if (inst->sub_state & IRIS_INST_SUB_INPUT_PAUSE) {
  			ret = hfi_ops->session_resume_drc(inst,
-@@ -526,7 +549,28 @@ int iris_vdec_start_cmd(struct iris_inst *inst)
+@@ -534,7 +557,28 @@ int iris_vdec_start_cmd(struct iris_inst *inst)
  		return -EBUSY;
  	}
  
@@ -106,3 +106,6 @@ index 9e228b70420..de15549ba58 100644
  }
  
  int iris_vdec_stop_cmd(struct iris_inst *inst)
+-- 
+2.56.1
+

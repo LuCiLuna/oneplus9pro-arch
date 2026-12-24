@@ -1,8 +1,7 @@
-From 78ecf800aa66d1b5a24c14493515bf79b32dc00a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 21:44:45 -0600
-Subject: [PATCH 103/114] arm64: dts: qcom: sm8350: scale DDR, LLCC and L3 with
- demand
+Subject: [PATCH] arm64: dts: qcom: sm8350: scale DDR, LLCC and L3 with demand
 
 Nothing voted for memory on behalf of the CPUs or the GPU: only display,
 video, PCIe and UFS held DDR votes, which kept DDR slow however busy the
@@ -28,7 +27,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 441 insertions(+)
 
 diff --git a/Documentation/devicetree/bindings/interconnect/qcom,msm8998-bwmon.yaml b/Documentation/devicetree/bindings/interconnect/qcom,msm8998-bwmon.yaml
-index 21b4e04727d..4b6717b6539 100644
+index f6969910bde..538e0004227 100644
 --- a/Documentation/devicetree/bindings/interconnect/qcom,msm8998-bwmon.yaml
 +++ b/Documentation/devicetree/bindings/interconnect/qcom,msm8998-bwmon.yaml
 @@ -39,6 +39,7 @@ properties:
@@ -39,7 +38,7 @@ index 21b4e04727d..4b6717b6539 100644
                - qcom,sm6350-llcc-bwmon
                - qcom,sm8250-cpu-bwmon
                - qcom,sm8550-cpu-bwmon
-@@ -58,6 +59,7 @@ properties:
+@@ -59,6 +60,7 @@ properties:
                - qcom,shikra-cpu-bwmon
                - qcom,sm6350-cpu-bwmon
                - qcom,sm8250-llcc-bwmon
@@ -48,7 +47,7 @@ index 21b4e04727d..4b6717b6539 100644
                - qcom,sm8650-llcc-bwmon
                - qcom,x1e80100-llcc-bwmon
 diff --git a/arch/arm64/boot/dts/qcom/sm8350.dtsi b/arch/arm64/boot/dts/qcom/sm8350.dtsi
-index 6ca17c6a090..2b5a0b8c0fe 100644
+index 81b0147e463..32e17b2f0c3 100644
 --- a/arch/arm64/boot/dts/qcom/sm8350.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sm8350.dtsi
 @@ -3,6 +3,7 @@
@@ -59,7 +58,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  #include <dt-bindings/interconnect/qcom,sm8350.h>
  #include <dt-bindings/interrupt-controller/arm-gic.h>
  #include <dt-bindings/clock/qcom,dispcc-sm8350.h>
-@@ -64,6 +65,10 @@ cpu0: cpu@0 {
+@@ -63,6 +64,10 @@ cpu0: cpu@0 {
  			clocks = <&cpufreq_hw 0>;
  			enable-method = "psci";
  			next-level-cache = <&l2_0>;
@@ -70,7 +69,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 0>;
  			power-domains = <&cpu_pd0>;
  			power-domain-names = "psci";
-@@ -88,6 +93,10 @@ cpu1: cpu@100 {
+@@ -87,6 +92,10 @@ cpu1: cpu@100 {
  			clocks = <&cpufreq_hw 0>;
  			enable-method = "psci";
  			next-level-cache = <&l2_100>;
@@ -81,7 +80,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 0>;
  			power-domains = <&cpu_pd1>;
  			power-domain-names = "psci";
-@@ -107,6 +116,10 @@ cpu2: cpu@200 {
+@@ -106,6 +115,10 @@ cpu2: cpu@200 {
  			clocks = <&cpufreq_hw 0>;
  			enable-method = "psci";
  			next-level-cache = <&l2_200>;
@@ -92,7 +91,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 0>;
  			power-domains = <&cpu_pd2>;
  			power-domain-names = "psci";
-@@ -126,6 +139,10 @@ cpu3: cpu@300 {
+@@ -125,6 +138,10 @@ cpu3: cpu@300 {
  			clocks = <&cpufreq_hw 0>;
  			enable-method = "psci";
  			next-level-cache = <&l2_300>;
@@ -103,7 +102,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 0>;
  			power-domains = <&cpu_pd3>;
  			power-domain-names = "psci";
-@@ -145,6 +162,10 @@ cpu4: cpu@400 {
+@@ -144,6 +161,10 @@ cpu4: cpu@400 {
  			clocks = <&cpufreq_hw 1>;
  			enable-method = "psci";
  			next-level-cache = <&l2_400>;
@@ -114,7 +113,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 1>;
  			power-domains = <&cpu_pd4>;
  			power-domain-names = "psci";
-@@ -164,6 +185,10 @@ cpu5: cpu@500 {
+@@ -163,6 +184,10 @@ cpu5: cpu@500 {
  			clocks = <&cpufreq_hw 1>;
  			enable-method = "psci";
  			next-level-cache = <&l2_500>;
@@ -125,7 +124,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 1>;
  			power-domains = <&cpu_pd5>;
  			power-domain-names = "psci";
-@@ -183,6 +208,10 @@ cpu6: cpu@600 {
+@@ -182,6 +207,10 @@ cpu6: cpu@600 {
  			clocks = <&cpufreq_hw 1>;
  			enable-method = "psci";
  			next-level-cache = <&l2_600>;
@@ -136,7 +135,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 1>;
  			power-domains = <&cpu_pd6>;
  			power-domain-names = "psci";
-@@ -202,6 +231,10 @@ cpu7: cpu@700 {
+@@ -201,6 +230,10 @@ cpu7: cpu@700 {
  			clocks = <&cpufreq_hw 2>;
  			enable-method = "psci";
  			next-level-cache = <&l2_700>;
@@ -147,7 +146,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,freq-domain = <&cpufreq_hw 2>;
  			power-domains = <&cpu_pd7>;
  			power-domain-names = "psci";
-@@ -381,6 +414,276 @@ cluster_pd: power-domain-cpu-cluster0 {
+@@ -380,6 +413,276 @@ cluster_pd: power-domain-cpu-cluster0 {
  		};
  	};
  
@@ -424,7 +423,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  	qup_opp_table_100mhz: opp-table-qup100mhz {
  		compatible = "operating-points-v2";
  
-@@ -2220,6 +2523,10 @@ gpu: gpu@3d00000 {
+@@ -2218,6 +2521,10 @@ gpu: gpu@3d00000 {
  
  			operating-points-v2 = <&gpu_opp_table>;
  
@@ -435,7 +434,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  			qcom,gmu = <&gmu>;
  			#cooling-cells = <2>;
  
-@@ -2235,51 +2542,61 @@ gpu_opp_table: opp-table {
+@@ -2233,51 +2540,61 @@ gpu_opp_table: opp-table {
  
  				opp-840000000 {
  					opp-hz = /bits/ 64 <840000000>;
@@ -497,7 +496,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  					opp-level = <RPMH_REGULATOR_LEVEL_LOW_SVS>;
  				};
  			};
-@@ -2644,6 +2961,118 @@ usb_2_qmpphy: phy@88eb000 {
+@@ -2642,6 +2959,118 @@ usb_2_qmpphy: phy@88eb000 {
  				      "phy_phy";
  		};
  
@@ -616,7 +615,7 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  		dc_noc: interconnect@90c0000 {
  			compatible = "qcom,sm8350-dc-noc";
  			reg = <0 0x090c0000 0 0x4200>;
-@@ -4306,6 +4735,16 @@ apps_bcm_voter: bcm-voter {
+@@ -4304,6 +4733,16 @@ apps_bcm_voter: bcm-voter {
  			};
  		};
  
@@ -633,3 +632,6 @@ index 6ca17c6a090..2b5a0b8c0fe 100644
  		cpufreq_hw: cpufreq@18591000 {
  			compatible = "qcom,sm8350-cpufreq-epss", "qcom,cpufreq-epss";
  			reg = <0 0x18591000 0 0x1000>,
+-- 
+2.56.1
+

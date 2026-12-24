@@ -1,8 +1,8 @@
-From a809332d874e55c01bf654eaac44bfd975d0c594 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 05:34:37 +0000
-Subject: [PATCH 080/114] WIP: wifi: ath11k: settle the QCA6490 v1
- configuration, drop bring-up knobs
+Subject: [PATCH] WIP: wifi: ath11k: settle the QCA6490 v1 configuration, drop
+ bring-up knobs
 
 Bake in what works on the OnePlus 9 Pro and remove the module
 parameters used to find it: the part always runs as WCN6855 hw2.1,
@@ -28,10 +28,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  5 files changed, 22 insertions(+), 115 deletions(-)
 
 diff --git a/drivers/net/wireless/ath/ath11k/core.c b/drivers/net/wireless/ath/ath11k/core.c
-index be9fe5c2ad7..4f3f01996f5 100644
+index 264dde3c32b..20220294cb7 100644
 --- a/drivers/net/wireless/ath/ath11k/core.c
 +++ b/drivers/net/wireless/ath/ath11k/core.c
-@@ -2635,8 +2635,8 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
+@@ -2630,8 +2630,8 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
  		ab->hw_params.regs = &wcn6855_regs;
  		ab->hw_params.fix_l1ss = false;
  		ab->hw_params.cfr_support = false;
@@ -221,7 +221,7 @@ index 519e72542f6..350816c81ee 100644
  
  struct qmi_wlanfw_host_cap_resp_msg_v01 {
 diff --git a/drivers/net/wireless/ath/ath11k/wmi.c b/drivers/net/wireless/ath/ath11k/wmi.c
-index c92163c91e9..311862d3d61 100644
+index 61d0eccb018..a29fda58873 100644
 --- a/drivers/net/wireless/ath/ath11k/wmi.c
 +++ b/drivers/net/wireless/ath/ath11k/wmi.c
 @@ -90,10 +90,6 @@ struct wmi_tlv_mgmt_rx_parse {
@@ -283,3 +283,6 @@ index c92163c91e9..311862d3d61 100644
  
  	init_param.num_band_to_mac = ab->num_radios;
  	ath11k_fill_band_to_mac_param(ab, init_param.band_to_mac);
+-- 
+2.56.1
+

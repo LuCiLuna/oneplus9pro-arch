@@ -1,8 +1,8 @@
-From b93b423fac8b4313ac9f04b66ca9ed9305f4dfe7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 01:06:57 +0000
-Subject: [PATCH 065/114] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep:
- ultrawide focus motor
+Subject: [PATCH] WIP: arm64: dts: qcom: sm8350-oneplus-lemonadep: ultrawide
+ focus motor
 
 LC898229 at 0x72 on CCI0 bus 1, VAF switched from BOB by GPIO 125.
 
@@ -73,3 +73,6 @@ index b9e7fcc5465..e5a5d1ff472 100644
  	cam_mclk3_active: cam-mclk3-active-state {
  		pins = "gpio103";
  		function = "cam_mclk";
+-- 
+2.56.1
+

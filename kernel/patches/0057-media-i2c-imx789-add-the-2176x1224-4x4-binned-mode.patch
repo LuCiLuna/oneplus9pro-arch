@@ -1,7 +1,7 @@
-From 00fd52d82f9a1fc16ad796fc2ce33e28d9687ff7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sat, 31 Oct 2026 23:20:18 +0000
-Subject: [PATCH 057/114] media: i2c: imx789: add the 2176x1224 4x4 binned mode
+Subject: [PATCH] media: i2c: imx789: add the 2176x1224 4x4 binned mode
 
 The stock 240 fps video mode bins 4x4 over the full 8704 pixel width.
 Run it at 30 fps by default (longer frame); it needs the stock PLLs, so
@@ -18,7 +18,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 245 insertions(+), 21 deletions(-)
 
 diff --git a/drivers/media/i2c/imx789.c b/drivers/media/i2c/imx789.c
-index 1c68b934488..40971ef34d4 100644
+index a3fa6af6003..7164731ed9d 100644
 --- a/drivers/media/i2c/imx789.c
 +++ b/drivers/media/i2c/imx789.c
 @@ -61,6 +61,8 @@ struct imx789_mode {
@@ -321,7 +321,7 @@ index 1c68b934488..40971ef34d4 100644
  	.native_width = 8192,
  	.native_height = 6144,
  };
-@@ -1178,6 +1384,15 @@ static int imx789_set_pad_format(struct v4l2_subdev *sd,
+@@ -1179,6 +1385,15 @@ static int imx789_set_pad_format(struct v4l2_subdev *sd,
  	if (fmt->which == V4L2_SUBDEV_FORMAT_TRY)
  		return 0;
  
@@ -337,7 +337,7 @@ index 1c68b934488..40971ef34d4 100644
  	ret = __v4l2_ctrl_modify_range(sensor->vblank,
  				       mode->fll - mode->height,
  				       IMX789_FLL_MAX - mode->height, 1,
-@@ -1185,6 +1400,10 @@ static int imx789_set_pad_format(struct v4l2_subdev *sd,
+@@ -1186,6 +1401,10 @@ static int imx789_set_pad_format(struct v4l2_subdev *sd,
  	if (ret)
  		return ret;
  
@@ -348,7 +348,7 @@ index 1c68b934488..40971ef34d4 100644
  	return __v4l2_ctrl_modify_range(sensor->hblank,
  					mode->llp - mode->width,
  					mode->llp - mode->width, 1,
-@@ -1362,10 +1581,8 @@ static int imx789_power_off(struct device *dev)
+@@ -1364,10 +1583,8 @@ static int imx789_power_off(struct device *dev)
  static int imx789_init_controls(struct imx789 *sensor)
  {
  	const struct imx789_mode *mode = &sensor->chip->modes[0];
@@ -359,7 +359,7 @@ index 1c68b934488..40971ef34d4 100644
  	int ret;
  
  	ret = v4l2_fwnode_device_parse(sensor->dev, &props);
-@@ -1374,13 +1591,19 @@ static int imx789_init_controls(struct imx789 *sensor)
+@@ -1376,13 +1593,19 @@ static int imx789_init_controls(struct imx789 *sensor)
  
  	v4l2_ctrl_handler_init(hdl, 12);
  
@@ -385,7 +385,7 @@ index 1c68b934488..40971ef34d4 100644
  
  	sensor->vblank = v4l2_ctrl_new_std(hdl, &imx789_ctrl_ops,
  					   V4L2_CID_VBLANK,
-@@ -1464,7 +1687,8 @@ static int imx789_parse_endpoint(struct imx789 *sensor)
+@@ -1466,7 +1689,8 @@ static int imx789_parse_endpoint(struct imx789 *sensor)
  
  	ret = v4l2_link_freq_to_bitmap(sensor->dev, ep.link_frequencies,
  				       ep.nr_of_link_frequencies,
@@ -395,3 +395,6 @@ index 1c68b934488..40971ef34d4 100644
  out:
  	v4l2_fwnode_endpoint_free(&ep);
  
+-- 
+2.56.1
+

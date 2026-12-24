@@ -3,7 +3,7 @@
 [![Kernel build](https://github.com/LuCiLuna/oneplus9pro-arch/actions/workflows/kernel.yml/badge.svg)](https://github.com/LuCiLuna/oneplus9pro-arch/actions/workflows/kernel.yml)
 
 Native Arch Linux ARM on the OnePlus 9 Pro (`lemonadep`, Snapdragon 888 / SM8350) with a
-mainline Linux 7.3 kernel, the Phosh phone interface and no Android underneath.
+mainline Linux 7.4 kernel, the Phosh phone interface and no Android underneath.
 
 This runs on one real phone. It isn't a polished distribution yet: releases carry a kernel that
 runs on every phone, but there's no installer or prebuilt root filesystem, and installing means
@@ -25,7 +25,7 @@ wiping the phone.
 | Feature | Status | Notes |
 |---|---|---|
 | Display | ✅ | 1440x3216 and 1080x2412 at up to 120 Hz. Stock's sunlight boost (600-800 nits) switches on in bright light. A quick setting picks Natural (sRGB) or Vivid colour |
-| Touch | ✅ | 10 points. A quick setting raises the report rate from 120 Hz to stock's 360 Hz |
+| Touch | ✅ | 10 points. A quick setting raises the report rate from 120 Hz to about 235 Hz, the most this controller gives |
 | GPU | ✅ | OpenGL 4.6, ES 3.2, Vulkan 1.3 |
 | Wi-Fi | ✅ | Up to 6 GHz, 160 MHz; the phone's own address is read from the modem at boot |
 | USB-C | ✅ | Device and host modes, 5 Gbps USB 3 |
@@ -47,7 +47,7 @@ wiping the phone.
 | NFC | 🟡 | Detects cards; no app included, and tap-to-pay isn't possible |
 | Cameras | 🟡 | Main, ultrawide, telephoto and front work with autofocus, using software processing with stock's colour matrices. Mono is raw only. |
 | Firefox | ✅ | Phone layout with mobile sites, using `mobile-config-firefox`; smooth after the scheduler fix. YouTube's mobile page clips its left edge unless zoomed to 80% |
-| Android apps | ✅ | Waydroid with Android 13 (LineageOS 20): GPU acceleration, internet, sound and Google Play. A **Stop Android** launcher shuts it down |
+| Android apps | ❌ | Waydroid doesn't run on this kernel: Linux 7.4 only has the binder driver in Rust, which this build doesn't include. It works with the 7.3 kernel of [v0.2](https://github.com/LuCiLuna/oneplus9pro-arch/releases/tag/v0.2) |
 | App launching | ✅ | No loading splash, since apps here usually open before it would go away |
 | Sleep | 🟡 | Sleeps and wakes at about 40–44 mA, measured before the modem was running; the chip doesn't reach its deepest sleep state |
 | USB-C analog headset | 🟡 | Routing is set up; untested without an analog adapter |
@@ -65,7 +65,7 @@ More detail is in [docs/STATUS.md](docs/STATUS.md).
 
 | Folder | Contents |
 |---|---|
-| [`kernel/`](kernel) | 160 patches on Linux v7.3, the kernel config and a build script |
+| [`kernel/`](kernel) | 166 patches on Linux v7.4, the kernel config and a build script |
 | [`initramfs/`](initramfs) | The early boot environment, which provides a USB rescue shell |
 | [`rootfs/`](rootfs) | Config and services to copy onto Arch Linux ARM |
 | [`userspace/`](userspace) | PKGBUILDs and patches for libcamera, hexagonrpc, iio-sensor-proxy, phoc and wlroots, the modem services and FEX |

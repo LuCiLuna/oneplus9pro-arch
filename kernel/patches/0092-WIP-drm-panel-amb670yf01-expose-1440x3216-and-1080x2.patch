@@ -1,8 +1,8 @@
-From 528c6eae2a3dfced741a564be8b655de7f8e3274 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 10:27:06 +0000
-Subject: [PATCH 092/114] WIP: drm/panel: amb670yf01: expose 1440x3216 and
- 1080x2412 at 60/90/120 Hz
+Subject: [PATCH] WIP: drm/panel: amb670yf01: expose 1440x3216 and 1080x2412 at
+ 60/90/120 Hz
 
 The panel's native resolution is 1440x3216; 1080x2412 is the vendor's
 scaled mode, which this driver had hardcoded along with a refresh rate.
@@ -29,7 +29,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 108 insertions(+), 66 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dsi/dsi_host.c b/drivers/gpu/drm/msm/dsi/dsi_host.c
-index b292dfd266d..2205510a5e6 100644
+index 78f0fd25942..cbecf2aab32 100644
 --- a/drivers/gpu/drm/msm/dsi/dsi_host.c
 +++ b/drivers/gpu/drm/msm/dsi/dsi_host.c
 @@ -167,6 +167,7 @@ struct msm_dsi_host {
@@ -40,7 +40,7 @@ index b292dfd266d..2205510a5e6 100644
  
  	/* connected device info */
  	unsigned int channel;
-@@ -1722,6 +1723,7 @@ static int dsi_host_attach(struct mipi_dsi_host *host,
+@@ -1724,6 +1725,7 @@ static int dsi_host_attach(struct mipi_dsi_host *host,
  	msm_host->lanes = dsi->lanes;
  	msm_host->format = dsi->format;
  	msm_host->mode_flags = dsi->mode_flags;
@@ -48,7 +48,7 @@ index b292dfd266d..2205510a5e6 100644
  	if (dsi->dsc) {
  		msm_host->dsc = dsi->dsc;
  		if (dsi->mode_flags & MIPI_DSI_MODE_DSC_ALL_SLICES_IN_PKT)
-@@ -1765,6 +1767,7 @@ static int dsi_host_detach(struct mipi_dsi_host *host,
+@@ -1767,6 +1769,7 @@ static int dsi_host_detach(struct mipi_dsi_host *host,
  	struct msm_dsi_host *msm_host = to_msm_dsi_host(host);
  
  	dsi_dev_detach(msm_host->pdev);
@@ -56,7 +56,7 @@ index b292dfd266d..2205510a5e6 100644
  
  	DBG("id=%d", msm_host->id);
  
-@@ -2596,6 +2599,9 @@ int msm_dsi_host_set_display_mode(struct mipi_dsi_host *host,
+@@ -2598,6 +2601,9 @@ int msm_dsi_host_set_display_mode(struct mipi_dsi_host *host,
  		return -ENOMEM;
  	}
  
@@ -66,7 +66,7 @@ index b292dfd266d..2205510a5e6 100644
  	return 0;
  }
  
-@@ -2610,6 +2616,10 @@ enum drm_mode_status msm_dsi_host_check_dsc(struct mipi_dsi_host *host,
+@@ -2612,6 +2618,10 @@ enum drm_mode_status msm_dsi_host_check_dsc(struct mipi_dsi_host *host,
  	if (!msm_host->dsc)
  		return MODE_OK;
  
@@ -334,3 +334,6 @@ index 7ff43967251..5cec8207dcf 100644
  };
  
  /**
+-- 
+2.56.1
+

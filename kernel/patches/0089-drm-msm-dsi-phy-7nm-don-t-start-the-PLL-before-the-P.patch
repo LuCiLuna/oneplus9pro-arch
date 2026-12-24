@@ -1,8 +1,8 @@
-From ad5150ec372d9a7d3e10a58461e11407449692ee Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 08:49:01 +0000
-Subject: [PATCH 089/114] drm/msm/dsi: phy: 7nm: don't start the PLL before the
- PHY is enabled
+Subject: [PATCH] drm/msm/dsi: phy: 7nm: don't start the PLL before the PHY is
+ enabled
 
 At probe, msm_mdss resets the whole MDSS (including the DSI PHY), then
 the DSI PHY registers its clocks. The display clock controller's pixel
@@ -29,10 +29,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 16 insertions(+), 10 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dsi/phy/dsi_phy.c b/drivers/gpu/drm/msm/dsi/phy/dsi_phy.c
-index 1fb3899b88b..fd816c8d596 100644
+index a14e71d8c8a..7bd6f0cb6f6 100644
 --- a/drivers/gpu/drm/msm/dsi/phy/dsi_phy.c
 +++ b/drivers/gpu/drm/msm/dsi/phy/dsi_phy.c
-@@ -765,6 +765,7 @@ int msm_dsi_phy_enable(struct msm_dsi_phy *phy,
+@@ -764,6 +764,7 @@ int msm_dsi_phy_enable(struct msm_dsi_phy *phy,
  		DRM_DEV_ERROR(dev, "%s: phy enable failed, %d\n", __func__, ret);
  		goto phy_en_fail;
  	}
@@ -40,7 +40,7 @@ index 1fb3899b88b..fd816c8d596 100644
  
  	memcpy(shared_timings, &phy->timing.shared_timings,
  	       sizeof(*shared_timings));
-@@ -787,6 +788,7 @@ int msm_dsi_phy_enable(struct msm_dsi_phy *phy,
+@@ -786,6 +787,7 @@ int msm_dsi_phy_enable(struct msm_dsi_phy *phy,
  	return 0;
  
  pll_restor_fail:
@@ -48,7 +48,7 @@ index 1fb3899b88b..fd816c8d596 100644
  	if (phy->cfg->ops.disable)
  		phy->cfg->ops.disable(phy);
  phy_en_fail:
-@@ -802,6 +804,7 @@ void msm_dsi_phy_disable(struct msm_dsi_phy *phy)
+@@ -801,6 +803,7 @@ void msm_dsi_phy_disable(struct msm_dsi_phy *phy)
  	if (!phy || !phy->cfg->ops.disable)
  		return;
  
@@ -70,7 +70,7 @@ index f5d3e806f8f..e3124e06193 100644
  	struct clk_hw_onecell_data *provided_clocks;
  
 diff --git a/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c b/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
-index a66e172da22..83903f6a08b 100644
+index 913460cb2f9..60fefb2762a 100644
 --- a/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
 +++ b/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
 @@ -491,24 +491,21 @@ static void dsi_pll_phy_dig_reset(struct dsi_pll_7nm *pll)
@@ -116,3 +116,6 @@ index a66e172da22..83903f6a08b 100644
  	/*
  	 * To avoid any stray glitches while abruptly powering down the PLL
  	 * make sure to gate the clock using the clock enable bit before
+-- 
+2.56.1
+

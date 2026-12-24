@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nex <63727521+LuCiLuna@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 04:13:45 -0600
+Subject: [PATCH] media: iris: give the gen1 encoder the visible frame size
+
+The gen1 encoder was given the padded input size (1920x1088 for a
+1920x1080 stream) as the frame size of both ports. The H.264 encoder
+crops it back, but the HEVC encoder codes all 1088 lines with no
+conformance window, so players show 8 lines of padding.
+
+Send the visible size instead, for input and output, as the venus
+driver and the downstream driver do; the padded buffer layout is
+already described by UNCOMPRESSED_PLANE_ACTUAL_INFO, which is set
+first. The output size is capped at the input size: changing only
+the input size asks the firmware to upscale, and it raises a system
+error (0xdeadbead).
+
+Tested on the OnePlus 9 Pro (SM8350) with GStreamer and FFmpeg:
+H.264 and HEVC at 640x360, 1000x562, 1280x720, 1920x1080 and
+3840x2160 now report the source size (HEVC coded height padded, with
+a conformance window), 43-53 dB PSNR against the source, and the
+hardware decoder's output matches libavcodec's.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../qcom/iris/iris_hfi_gen1_command.c         | 35 +++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
+index 90c1187e04b..033049d049c 100644
+--- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
++++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
+@@ -813,12 +813,47 @@ static int iris_hfi_gen1_session_set_property(struct iris_inst *inst, u32 packet
+ 	return hfi_gen1_set_property(inst, packet_type, payload, payload_size);
+ }
+ 
++/*
++ * The encoder is given the visible picture size for both ports, as the
++ * venus driver does; the padded input buffer layout is described by
++ * HFI_PROPERTY_PARAM_UNCOMPRESSED_PLANE_ACTUAL_INFO. Given the padded
++ * size instead, the HEVC encoder codes the padding (1920x1088 with no
++ * conformance window). The output size must not exceed the input size:
++ * the firmware can't upscale and raises a system error.
++ */
++static int iris_hfi_gen1_set_enc_resolution(struct iris_inst *inst)
++{
++	u32 ptype = HFI_PROPERTY_PARAM_FRAME_SIZE;
++	struct hfi_framesize fs;
++	u32 width, height;
++	int ret;
++
++	width = min(inst->crop.width, inst->enc_raw_width);
++	height = min(inst->crop.height, inst->enc_raw_height);
++
++	fs.buffer_type = HFI_BUFFER_INPUT;
++	fs.width = width;
++	fs.height = height;
++	ret = hfi_gen1_set_property(inst, ptype, &fs, sizeof(fs));
++	if (ret)
++		return ret;
++
++	fs.buffer_type = HFI_BUFFER_OUTPUT;
++	fs.width = min(inst->enc_scale_width, width);
++	fs.height = min(inst->enc_scale_height, height);
++
++	return hfi_gen1_set_property(inst, ptype, &fs, sizeof(fs));
++}
++
+ static int iris_hfi_gen1_set_resolution(struct iris_inst *inst, u32 plane)
+ {
+ 	u32 ptype = HFI_PROPERTY_PARAM_FRAME_SIZE;
+ 	struct hfi_framesize fs;
+ 	int ret;
+ 
++	if (inst->domain == ENCODER)
++		return iris_hfi_gen1_set_enc_resolution(inst);
++
+ 	if (!iris_drc_pending(inst) && !(inst->sub_state & IRIS_INST_SUB_FIRST_IPSC)) {
+ 		fs.buffer_type = HFI_BUFFER_INPUT;
+ 		fs.width = inst->fmt_src->fmt.pix_mp.width;
+-- 
+2.56.1
+

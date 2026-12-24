@@ -1,7 +1,7 @@
-From af360c9991c3a25923206907470585a55eced608 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nex <63727521+LuCiLuna@users.noreply.github.com>
 Date: Sun, 1 Nov 2026 01:06:57 +0000
-Subject: [PATCH 064/114] media: i2c: add onsemi LC898229 VCM driver
+Subject: [PATCH] media: i2c: add onsemi LC898229 VCM driver
 
 The LC898229 is a closed loop voice coil motor driver; it focuses the
 OnePlus 9 Pro ultrawide camera. Power up takes it out of standby
@@ -17,10 +17,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 drivers/media/i2c/lc898229.c
 
 diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
-index d33a8ad437a..9ad072fa2c5 100644
+index 8f98e104e38..f853d83f14f 100644
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -948,6 +948,17 @@ config VIDEO_AK7375
+@@ -1001,6 +1001,17 @@ config VIDEO_AK7375
  	  capability. This is designed for linear control of
  	  voice coil motors, controlled via I2C serial interface.
  
@@ -39,7 +39,7 @@ index d33a8ad437a..9ad072fa2c5 100644
  	tristate "DW9714 lens voice coil support"
  	depends on GPIOLIB
 diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
-index 86975f17abe..11305b61119 100644
+index 8ef7425b998..783d20a05c3 100644
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
 @@ -33,6 +33,7 @@ obj-$(CONFIG_VIDEO_DS90UB913) += ds90ub913.o
@@ -288,3 +288,6 @@ index 00000000000..2ab235804a7
 +
 +MODULE_DESCRIPTION("onsemi LC898229 VCM driver");
 +MODULE_LICENSE("GPL");
+-- 
+2.56.1
+
