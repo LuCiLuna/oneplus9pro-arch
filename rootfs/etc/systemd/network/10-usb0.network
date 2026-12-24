@@ -20,6 +20,9 @@ PoolOffset=2
 PoolSize=1
 EmitRouter=no
 EmitDNS=no
+# The PC side gets a new MAC address at every start. A lease kept from the last start would hold
+# the only address for an hour, and the PC would get none.
+PersistLeases=no
 
 [Link]
 # only there with a PC attached: its lack of carrier must not make us "offline", which stops NTP
